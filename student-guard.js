@@ -15,7 +15,7 @@
 
 (function () {
   var MONTH_KEY  = '2026-12';
-  var PASS_HASH  = '3abde42290c8597dc71fe655488bc926a4e2baccacd84f7eef5fc1e390316347';
+  var PASS_HASH  = '8abf72eaa8b145d93e6f241713045128cbbef208616cb25148a3636cf8457df1';
   var KEY        = 'lj_student_unlocked_' + MONTH_KEY;
 
   // 이미 이 기기에서 이번 달 잠금을 푼 적이 있으면 통과
