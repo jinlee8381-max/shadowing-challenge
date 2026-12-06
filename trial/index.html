@@ -48,7 +48,7 @@
         <span class="text-4xl">🎁</span>
         <h1 class="text-xl font-bold text-gray-900 mt-2">쉐도잉 2단계 체험</h1>
         <p class="text-sm text-gray-400 mt-1.5 leading-relaxed">
-          신청할 때 쓰신 <b>이메일</b>을 입력하면<br>내 체험 현황으로 들어가요
+          신청할 때 쓴 <b>이메일</b>을 입력해 주세요.<br>첫 녹음을 시작하거나 하던 곳부터 이어가요.
         </p>
       </div>
 
@@ -56,6 +56,18 @@
         <input type="email" id="gateEmail" inputmode="email" autocomplete="email"
           placeholder="example@gmail.com"
           class="w-full border border-gray-200 rounded-xl px-3 py-3 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-300" />
+        <!-- 처음 오신 분(크레킷 신청 칸 → 완료 페이지 → 여기, 2026-12-06): 이름·동의만 받고 바로 시작.
+             기록이 없는 이메일일 때만 보인다. ?n=이름&e=이메일 로 오면 미리 채움 -->
+        <div id="gateNew" class="hidden space-y-3 text-left">
+          <p id="gateNewHint" class="text-xs text-blue-600 font-semibold text-center leading-relaxed">첫 녹음을 시작하려면 이름을 적어 주세요.</p>
+          <input type="text" id="gateName" autocomplete="name" placeholder="이름"
+            class="w-full border border-gray-200 rounded-xl px-3 py-3 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-300" />
+          <label class="flex items-start gap-2 text-[11px] text-gray-500 leading-relaxed cursor-pointer">
+            <input type="checkbox" id="gatePrivacy" class="mt-0.5 flex-shrink-0">
+            <span>개인정보(이름·이메일) 수집 및 이용에 동의합니다.
+            수집한 정보는 체험 진행과 안내 목적으로만 사용하며, 언제든 삭제를 요청하실 수 있어요.</span>
+          </label>
+        </div>
         <button onclick="enterTrial()" id="gateBtn"
           class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl text-sm hover:bg-blue-700 transition-colors">
           내 체험 현황 열기
@@ -63,7 +75,7 @@
         <p id="gateError" class="hidden text-xs text-red-500 leading-relaxed"></p>
       </div>
 
-      <div class="pt-1">
+      <div class="pt-1" id="gateApplyLink">
         <p class="text-xs text-gray-400">아직 체험 신청을 안 하셨나요?</p>
         <a href="apply.html" class="inline-block mt-2 text-sm font-semibold text-blue-600 hover:underline">
           무료 체험 신청하기 →
@@ -246,7 +258,56 @@
       }
     }
 
+    // 처음 오신 분 칸(이름·동의) — 기록 없는 이메일일 때 열림 (2026-12-06, 크레킷 신청 칸에서 넘어오는 분들)
+    const GATE_ENTER_TEXT = '내 체험 현황 열기';
+    const GATE_START_TEXT = '1단계 녹음 열기';
+    let GATE_NEW = false;
+    let GATE_BUSY = false, GATE_LEFT = false;   // 버튼·엔터 연타로 두 번 실행되지 않게
+
+    // 조회 오류와 '기록 없음'을 구분한다. loadTrialUser는 오류도 null로 돌려줘서,
+    // 오류 때 처음 칸을 열면 기존 분 기록을 덮어쓸 수 있음 → 여기선 오류를 그대로 던짐
+    async function findTrialUser(email) {
+      const doc = await db.collection('trialUsers').doc(emailKey(email)).get();
+      return doc.exists ? { id: doc.id, ...doc.data() } : null;
+    }
+    // 처음 오신 분 등록 — 문서가 없을 때만 만든다(트랜잭션). 이미 있으면 그대로 돌려줌 → 시작일이 절대 안 바뀜
+    async function createTrialUserOnce(name, email) {
+      const ref = db.collection('trialUsers').doc(emailKey(email));
+      return db.runTransaction(async t => {
+        const snap = await t.get(ref);
+        if (snap.exists) return { id: snap.id, ...snap.data(), alreadyExisted: true };
+        const user = {
+          name, email: normEmail(email), startDate: todayStr(), source: 'crekit', struggle: '',
+          appliedFull: false, privacyConsent: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        t.set(ref, user);
+        return { id: ref.id, ...user, alreadyExisted: false };
+      });
+    }
+    function openNewBox(name) {
+      GATE_NEW = true;
+      document.getElementById('gateNew').classList.remove('hidden');
+      document.getElementById('gateApplyLink').classList.add('hidden');   // 여기서 바로 시작하니 '신청하기' 링크는 숨김
+      document.getElementById('gateBtn').textContent = GATE_START_TEXT;
+      const n = document.getElementById('gateName');
+      if (name && !n.value) n.value = name;
+      if (!n.value) setTimeout(() => n.focus(), 50);
+    }
+    function closeNewBox() {
+      GATE_NEW = false;
+      document.getElementById('gateNew').classList.add('hidden');
+      document.getElementById('gateApplyLink').classList.remove('hidden');
+      document.getElementById('gateBtn').textContent = GATE_ENTER_TEXT;
+    }
+
     async function enterTrial() {
+      if (GATE_BUSY || GATE_LEFT) return;
+      GATE_BUSY = true;
+      try { await enterTrialInner(); } finally { GATE_BUSY = false; }
+    }
+
+    async function enterTrialInner() {
       const email = document.getElementById('gateEmail').value.trim();
       const errEl = document.getElementById('gateError');
       errEl.classList.add('hidden');
@@ -256,27 +317,66 @@
         errEl.classList.remove('hidden');
         return;
       }
+      if (GATE_NEW) return startNewTrial(email);
 
       const btn = document.getElementById('gateBtn');
       btn.textContent = '확인 중...';
       btn.disabled = true;
 
-      const user = await loadTrialUser(email);
-      if (!user) {
-        errEl.innerHTML = '이 이메일로 신청한 기록이 없어요.<br>아래에서 먼저 체험을 신청해주세요!';
-        errEl.classList.remove('hidden');
-        btn.textContent = '내 체험 현황 열기';
+      let user;
+      try { user = await findTrialUser(email); }
+      catch (e) {
+        console.error(e);
+        btn.textContent = GATE_ENTER_TEXT;
         btn.disabled = false;
+        errEl.textContent = '연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!user) {
+        btn.disabled = false;
+        openNewBox();
         return;
       }
 
       saveMyTrialEmail(email);
+      GATE_LEFT = true;
       location.href = `index.html?e=${encodeURIComponent(normEmail(email))}`;
     }
 
-    document.getElementById('gateEmail')?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') enterTrial();
-    });
+    // 처음 오신 분 등록 — apply.html과 같은 저장(createTrialUser) + 시트 한 줄(환영 메일이 이 줄을 보고 나감)
+    async function startNewTrial(email) {
+      const errEl = document.getElementById('gateError');
+      const fail  = msg => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+      const name  = document.getElementById('gateName').value.trim();
+      if (!name) return fail('이름을 입력해 주세요');
+      if (!document.getElementById('gatePrivacy').checked) return fail('개인정보 수집 및 이용에 동의해 주세요');
+
+      const btn = document.getElementById('gateBtn');
+      btn.textContent = '시작하는 중...';
+      btn.disabled = true;
+      try {
+        const u = await createTrialUserOnce(name, email);
+        if (!u.alreadyExisted) {
+          mirrorToSheet('signup', { name: u.name, email: u.email, startDate: u.startDate, struggle: '' });
+        }
+        saveMyTrialEmail(email);
+        GATE_LEFT = true;
+        location.href = `index.html?e=${encodeURIComponent(normEmail(email))}`;
+      } catch (e) {
+        console.error(e);
+        btn.textContent = GATE_START_TEXT;
+        btn.disabled = false;
+        fail('연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
+      }
+    }
+
+    // 한글 입력 확정 엔터는 무시 (사파리 일부는 isComposing이 false로 와서 keyCode 229도 거름)
+    const realEnter = e => e.key === 'Enter' && !e.isComposing && e.keyCode !== 229;
+    document.getElementById('gateEmail')?.addEventListener('keydown', e => { if (realEnter(e)) enterTrial(); });
+    document.getElementById('gateName')?.addEventListener('keydown', e => { if (realEnter(e)) enterTrial(); });
+    // 이메일을 고치면 처음 칸을 닫고 다시 확인부터
+    document.getElementById('gateEmail')?.addEventListener('input', () => { if (GATE_NEW) closeNewBox(); });
 
     function logout() {
       clearMyTrialEmail();
@@ -372,12 +472,23 @@
 
     async function init() {
       const email = resolveTrialEmail();
+      const qName = new URLSearchParams(location.search).get('n') || '';
       if (!email) return showGate();
 
-      ME = await loadTrialUser(email);
+      try { ME = await findTrialUser(email); }
+      catch (e) {
+        // 연결 오류 — 기록이 없는 게 아니므로 이메일을 지우지 않고 다시 시도하게
+        console.error(e);
+        showGate('연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
+        document.getElementById('gateEmail').value = email;
+        return;
+      }
       if (!ME) {
+        // 기록 없는 이메일(?e= 링크로 왔거나 기기에 남은 것) → 오류 대신 처음 오신 분 칸을 열어 바로 시작하게
         clearMyTrialEmail();
-        return showGate('이 이메일로 신청한 기록이 없어요.<br>아래에서 먼저 체험을 신청해주세요!');
+        showGate();
+        document.getElementById('gateEmail').value = email;
+        return openNewBox(qName);
       }
 
       // 🔒 7일 지났으면 여기서 끝 — 아무것도 불러오지 않고 잠금 화면만
