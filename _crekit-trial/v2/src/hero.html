@@ -1,0 +1,51 @@
+<style>
+  /* 첫 화면 — 바로 아래에 크레킷 버튼 블록이 붙으므로 아래 여백을 작게, 가운데 정렬 */
+  #hero { padding: 40px 0 8px; text-align: center; animation: rise .6s ease both; }
+  #hero .chip { margin-bottom: 20px; }
+  .hero-title {
+    font-size: clamp(1.9rem, 8.6vw, 2.45rem);
+    font-weight: 900;
+    line-height: 1.26;
+    letter-spacing: -.05em;
+  }
+  #hero .rule { width: 56px; height: 4px; background: var(--berry); margin: 22px auto 22px; }
+  .hero-sub { font-size: 1rem; color: var(--mid); line-height: 1.85; }
+  .hero-sub strong { color: var(--ink); font-weight: 800; }
+  .hero-box {
+    margin-top: 20px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r);
+    padding: 18px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .hero-note { display: flex; justify-content: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .hero-note span {
+    font-size: .8rem; font-weight: 700; color: var(--berry);
+    background: var(--berry-tint); border-radius: 999px; padding: 5px 12px;
+  }
+</style>
+
+<!-- ════════ HERO ════════ 무료 체험 시작 버튼은 이 블록 바로 아래 크레킷 버튼 블록으로 (LJ쌤 2026-12-05) -->
+<section id="hero">
+  <div class="wrap">
+    <span class="chip">LJ CLASS</span>
+    <h1 class="hero-title">
+      10년을 배웠는데<br><span class="em">왜 아직도 안 들릴까요</span>
+    </h1>
+    <div class="rule"></div>
+    <p class="hero-sub">
+      상황에 따라 바뀌는 원어민 소리를<br>
+      <strong>아무도 제대로 안 알려줬을 뿐입니다.</strong>
+    </p>
+    <p class="hero-box">
+      하루 10분 쉐도잉으로<br>
+      안 들리던 소리를 듣고,<br>
+      머뭇거리던 문장을 입으로 꺼내보세요.
+    </p>
+    <p class="hero-note"><span>✓ 100% 무료</span><span>✓ 결제 정보 필요 없음</span></p>
+  </div>
+</section>

@@ -8,3 +8,65 @@ _*.md
 _보관/
 _ai-feedback/.venv/
 _notion-notes/
+
+# --- GitHub sync standard exclusions (2026-12-17) ---
+# videos
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.m4v
+# audio
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.aif
+*.aiff
+*.wma
+*.caf
+# system
+.DS_Store
+# dependencies / environments
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+# build output
+build/
+dist/
+.next/
+out/
+# logs / caches / temp
+*.log
+*.out
+logs/
+.cache/
+cache/
+.pytest_cache/
+.wrangler/
+.vercel/
+.netlify/
+.hyperframes/
+tmp/
+*.pgm
+# secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+.sync-token
+.claude/settings.local.json
+
+# live site practice audio stays tracked
+!practice/audio/
+!practice/audio/**

@@ -37,7 +37,8 @@ const KAKAO_URL = 'https://open.kakao.com/o/skMgtU2f';
 const BOOSTER = { url: 'https://lj-boosters.jinlee8381.workers.dev/free.html', password: 'ljenglish' };
 
 // 배포된 버전 확인용 (코드를 고칠 때마다 숫자를 올리세요)
-const VERSION = 'v3';   // v3 (2026-10-29): 유형 맞춤 훈련 PDF(리스닝 부스터) 블록 추가
+const VERSION = 'v4';   // v4 (2026-11-10): 리스닝 레벨테스트 결과 안내 메일 추가
+// v3 (2026-10-29): 유형 맞춤 훈련 PDF(리스닝 부스터) 블록 추가
 
 /* ═══════════════════════════════════════════
    유형별 메일 내용
@@ -180,7 +181,138 @@ function saveRow_(p) {
 function saveLevelTest_(p) {
   sheet_('레벨테스트', ['제출시간', '이름', '이메일', '점수', '레벨', '가장 약한 소리', '유형별 정답', '틀린 문항', '유입 경로'])
     .appendRow([new Date(), p.name || '', p.email || '', "'" + (p.score || ''), p.level || '', p.weak || '', p.byType || '', p.wrong || '', p.source || '']);
+  if (p.source !== 'retake') sendLevelMail_(p);   // 다시 풀기는 메일을 또 보내지 않음
   return out_('OK');
+}
+
+/* ───────── 레벨테스트 결과 안내 메일 (v4, 2026-11-10) ─────────
+   관문에서 이름·이메일·동의를 받았으니 결과 안내가 한 통 나가야 한다.
+   시트 저장이 먼저고, 메일이 실패해도 줄은 남는다. 「레벨테스트메일」 탭에 성공·실패를 적는다. */
+
+const LEVEL_MAIL = {
+  '기초': {
+    cls: '초급반',
+    lead: '아직 소리 규칙이 몸에 안 붙은 단계예요. 여기서 시작하면 변화가 가장 빠르게 느껴져요.',
+    steps: ['소리법칙 기초(축약 · 연음 · 약화)부터 차근차근 짚기',
+            '천천히 또렷한 장면으로 받아쓰기 → 쉐도잉',
+            '하루 10분씩, 짧게 매일 반복해 귀 습관 만들기']
+  },
+  '초중급': {
+    cls: '초중급반',
+    lead: '전체 흐름은 잡히는데 특정 소리에서 반복해 놓치는 단계예요. 약한 유형만 집중해도 많이 올라가요.',
+    steps: ['가장 약한 소리 유형 하나를 정해 집중 교정',
+            '미드 · 인터뷰처럼 실제 속도의 장면으로 받아쓰기',
+            '쉐도잉 소리를 피드백으로 다듬기']
+  },
+  '실전형': {
+    cls: '초중급반 또는 VOD 심화',
+    lead: '기본 소리는 잡혀 있어요. 이제 속도와 상황을 넓히는 단계예요.',
+    steps: ['빠른 실전 대화 · 회의 영어로 범위 넓히기',
+            '감정 · 억양까지 복사하는 쉐도잉',
+            '수업 영상으로 상황별 리스닝 쌓기']
+  }
+};
+
+const WEAK_DRILL = {
+  '연음':      '단어 끝 자음과 다음 모음을 이어 붙여 천천히 말해 보고, 그다음 원래 속도로 따라 말해 보세요.',
+  '탈락·축약': '안 들린 자리를 표시해 두고, 그 자리를 비운 채 리듬만 맞춰 말해 보세요.',
+  '약화':      '내용어만 크게, 기능어는 속삭이듯 붙여 말해 보세요.',
+  '강세·리듬': '강세 자리에 손뼉을 치며 문장 리듬을 따라 해 보세요.'
+};
+
+const LECTURE_URL = 'https://ljenglish.crekit.io/listeningclass';
+const CONSULT_URL = 'https://lj-consult.jinlee8381.workers.dev/?product=listening&from=leveltest';
+
+function sendLevelMail_(p) {
+  const log = sheet_('레벨테스트메일', ['보낸시간', '이름', '이메일', '레벨', '결과']);
+  try {
+    if (!p.email) { log.appendRow([new Date(), p.name || '', '', p.level || '', '이메일 없음']); return; }
+    const m = LEVEL_MAIL[p.level];
+    if (!m) { log.appendRow([new Date(), p.name || '', p.email, p.level || '', '알 수 없는 레벨']); return; }
+    MailApp.sendEmail({
+      to: p.email,
+      subject: (p.name ? p.name + '님, ' : '') + '리스닝 레벨테스트 결과예요 · ' + p.level,
+      htmlBody: levelBody_(p, m),
+      name: 'LJ ENGLISH'
+    });
+    log.appendRow([new Date(), p.name || '', p.email, p.level, '보냄']);
+  } catch (err) {
+    log.appendRow([new Date(), p.name || '', p.email || '', p.level || '', '실패: ' + err.message]);
+  }
+}
+
+function levelBody_(p, m) {
+  const name = p.name || '';
+  const weak = p.weak || '';
+  const drill = WEAK_DRILL[weak] || '';
+  const steps = m.steps.map(function (s, i) {
+    return '<tr><td style="padding:5px 0;font-size:14px;color:#3A2A24;line-height:1.65;">' +
+           '<b style="color:#9A6070;">' + (i + 1) + '.</b> ' + s + '</td></tr>';
+  }).join('');
+
+  return '' +
+  '<div style="margin:0;padding:0;background:#FAF8F5;">' +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF8F5;padding:28px 12px;">' +
+  '<tr><td align="center">' +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border-radius:20px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif;">' +
+
+    '<tr><td style="padding:30px 26px 22px;background:#F2E4E9;">' +
+      '<div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#9A6070;">LJ CLASS</div>' +
+      '<div style="font-size:19px;font-weight:800;color:#3A2A24;line-height:1.45;margin-top:10px;">' +
+        (name ? name + '님의 ' : '') + '리스닝 레벨테스트 결과예요' +
+      '</div>' +
+      '<div style="font-size:14px;color:#7A6054;margin-top:8px;line-height:1.6;">' +
+        '점수 ' + (p.score || '-') + ' &nbsp;·&nbsp; 레벨 <b style="color:#9A6070;">' + (p.level || '-') + '</b>' +
+        (weak ? ' &nbsp;·&nbsp; 가장 약한 소리 <b style="color:#9A6070;">' + weak + '</b>' : '') +
+      '</div>' +
+    '</td></tr>' +
+
+    '<tr><td style="padding:24px 26px 6px;">' +
+      '<div style="font-size:14px;color:#3A2A24;line-height:1.75;">' + m.lead + '</div>' +
+    '</td></tr>' +
+
+    (drill ?
+    '<tr><td style="padding:14px 26px 4px;">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+        '<tr><td style="padding:13px 15px;background:#FDF6F8;border-radius:11px;font-size:13px;color:#7A6054;line-height:1.7;">' +
+          '<b style="color:#9A6070;">' + weak + ' 한 가지만 먼저</b><br>' + drill +
+        '</td></tr>' +
+      '</table>' +
+    '</td></tr>' : '') +
+
+    '<tr><td style="padding:20px 26px 4px;">' +
+      '<div style="font-size:13px;font-weight:700;color:#9A6070;margin-bottom:6px;">지금 이 순서로 하시면 돼요</div>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + steps + '</table>' +
+      '<div style="font-size:13px;color:#7A6054;margin-top:12px;line-height:1.7;">' +
+        '수업으로 하신다면 <b style="color:#3A2A24;">' + m.cls + '</b>이 지금 레벨에 맞아요.' +
+      '</div>' +
+    '</td></tr>' +
+
+    '<tr><td style="padding:24px 26px 6px;">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+        '<tr><td align="center" style="padding:14px 16px;background:#9A6070;border-radius:12px;">' +
+          '<a href="' + LECTURE_URL + '" style="color:#FFFFFF;font-size:15px;font-weight:700;text-decoration:none;">' +
+            '무료 특강에서 직접 해보기 →</a>' +
+        '</td></tr>' +
+        '<tr><td style="height:9px;"></td></tr>' +
+        '<tr><td align="center" style="padding:12px 16px;background:#FDF6F8;border-radius:12px;">' +
+          '<a href="' + CONSULT_URL + '" style="color:#9A6070;font-size:14px;font-weight:700;text-decoration:none;">' +
+            '내 레벨에 맞는 방법 물어보기 →</a>' +
+        '</td></tr>' +
+      '</table>' +
+      '<div style="font-size:12px;color:#A08A7E;margin-top:12px;line-height:1.7;">' +
+        '무료 특강은 11월 26일(목) 저녁 8시에 열려요. 결과를 보고 궁금한 게 생기면 편하게 물어봐 주세요.' +
+      '</div>' +
+    '</td></tr>' +
+
+    '<tr><td style="padding:22px 26px 28px;">' +
+      '<div style="border-top:1px solid #F0E6E9;padding-top:16px;font-size:12px;color:#A08A7E;line-height:1.7;">' +
+        '음성학 전문 성인 회화 강사 LJ쌤<br>' +
+        '<span style="font-weight:700;color:#9A6070;">LJ ENGLISH</span>' +
+      '</div>' +
+    '</td></tr>' +
+
+  '</table></td></tr></table></div>';
 }
 
 /* ───────── 결과 메일 발송 ───────── */

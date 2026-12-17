@@ -1,0 +1,61 @@
+<style>
+:root {
+  --bg: #FAF8F5;
+  --card: #FFFFFF;
+  --text: #3A2A24;
+  --text-mid: #7A6054;
+  --text-mute: #B09A90;
+  --wine: #9A6070;
+  --wine-dark: #7A4A5A;
+  --wine-light: #C49AAA;
+  --wine-pale: #F2E4E9;
+  --border: #E8D4DA;
+  --shadow: 0 4px 24px rgba(154,96,112,.09);
+  --shadow-lg: 0 10px 48px rgba(154,96,112,.14);
+  --r: 20px;
+  --r-sm: 13px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* 크레킷 블록 둘레 흰 여백과 맞추려고 블록 바탕은 흰색. 섹션 색은 원본 그대로 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #FFFFFF;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+section { padding: 44px 0; }
+.sec-label {
+  font-size: .72rem; font-weight: 700; letter-spacing: .12em; color: var(--wine-light);
+  text-transform: uppercase; text-align: center; margin-bottom: 10px;
+}
+.sec-title {
+  font-size: 1.3rem; font-weight: 800; letter-spacing: -.03em; text-align: center;
+  margin-bottom: 28px; word-break: keep-all;
+}
+</style>
+<style>
+    footer {
+      text-align: center;
+      padding: 32px 0 40px;
+      font-size: .78rem;
+      color: var(--text-mute);
+      line-height: 1.8;
+    }
+
+    footer a { color: var(--wine); text-decoration: none; font-weight: 600; }
+    footer { background: var(--bg); }
+    .brand-foot { margin-top: 10px; font-size: .74rem; font-weight: 800; letter-spacing: .16em; color: var(--wine-light); }
+</style>
+<footer>
+  <div class="wrap">
+    LJ CLASS · 쉐도잉 챌린지<br>
+    이미 체험 중이신가요? <a href="https://jinlee8381-max.github.io/shadowing-challenge/trial/" target="_top">내 체험 현황 보기 →</a>
+    <p class="brand-foot">LJ ENGLISH</p>
+  </div>
+</footer>

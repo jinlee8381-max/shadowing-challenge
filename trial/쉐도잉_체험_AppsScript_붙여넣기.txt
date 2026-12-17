@@ -1,0 +1,648 @@
+// ════════════════════════════════════════════════════════════════
+//  쉐도잉 2단계 체험 · 시트 미러링 수신 + 자동 메일 (2026-10-28 개편, 5일 → 2단계)
+// ════════════════════════════════════════════════════════════════
+//
+//  흐름
+//   신청        → 환영 메일 바로 (이 스크립트가 보냄 · EmailJS 환영 메일은 끔)
+//   1단계 녹음  → 맥의 AI 분석 작업이 Firestore 에 aiFeedback 을 넣음
+//               → 10분마다 도는 sendFeedbackMails 가 찾아서 「피드백 + 2단계 열림」 메일
+//   2단계 녹음  → 같은 방식으로 「비교 피드백 + 완주 선물 + 본 챌린지 안내」 메일
+//   안 한 사람  → 20시 리마인드 (1단계 1번 · 2단계 1번), 그 뒤로는 침묵
+//   6일째 09시  → 1단계라도 한 사람에게 「내일 체험 페이지 닫혀요」 1통
+//   → 한 사람이 받는 메일은 최대 5통 (환영 · 피드백 2 · 리마인드 1 · 마감 1)
+//
+//  ▣ 바꿔 붙인 뒤 할 일 (한 번만)
+//   1) 이 내용을 Apps Script 에 통째로 붙여넣고 저장
+//   2) 배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포   (주소 그대로 유지)
+//   3) 함수 「설치_트리거만들기」 한 번 실행 → 권한 허용
+//        → 10분마다 / 20시 / 09시 트리거 3개가 새로 생깁니다 (예전 07시 트리거는 지워짐)
+//
+//  ▣ 확인
+//   · 「테스트_오늘발송대상보기」 = 실제 발송 없이 대상만 로그로
+//   · 「테스트_견본메일받아보기」 = 견본 메일을 선생님 메일로
+// ════════════════════════════════════════════════════════════════
+
+
+// ────────── 설정 ──────────
+const CFG = {
+  trialDays:    2,                    // 체험 단계 수
+  accessDays:   7,                    // 신청 후 7일이 지나면 페이지 완전 차단
+  closingNotice: 6,                   // 마감 안내 메일 보낼 날 (잠금 전날)
+
+  trialBaseUrl: 'https://jinlee8381-max.github.io/shadowing-challenge/trial/',
+  fullApplyUrl: 'https://jinlee8381-max.github.io/shadowing-challenge/apply.html#apply',
+
+  // 2단계 완주 선물 (trial-config.js 의 TRIAL_GIFT 와 같게)
+  gift: { title: '리스닝 부스터 2종', desc: '귀 뚫기 체크리스트 + 소리법칙 퀵 트레이닝북',
+          url: 'https://lj-boosters.jinlee8381.workers.dev/free.html', password: 'ljenglish' },
+
+  // AI 피드백을 읽어 오는 곳 (체험 앱과 같은 Firestore, 공개 웹 키)
+  firestore: 'https://firestore.googleapis.com/v1/projects/listeningclassapp/databases/(default)/documents',
+  apiKey:    'AIzaSyDORhP6u_7alaVvkdy2AxnVYZQsLQDEBOU',
+
+  senderName:   'LJ ENGLISH CLASS',
+  adminEmail:   'jinlee8381@gmail.com',
+
+  sheetSignup:  '체험신청',
+  sheetSubmit:  '체험인증',
+
+  dryRun:       false                 // true 로 두면 실제 발송 없이 로그만 남깁니다
+};
+
+// 체험 대사 (trial-config.js 와 같은 자료 · 알렉사 광고 첫 장면)
+const SCRIPT_LINES = [
+  'Hey, babe. Check this out.',
+  "Alexa, it's game day.",
+  'Streaming football on Prime Video.',
+  'Closing blinds. Chilling rosé.',
+  'Rosé?',
+  "Well, it's an afternoon game."
+];
+
+// 시트 열 순서 (예전 시트 그대로 씀 · day 열 = 단계)
+const COL = {
+  signup: { time:1, name:2, email:3, start:4, struggle:5, sent:6, optout:7 },
+  submit: { time:1, email:2, name:3, day:4, dateKey:5, selfCheck:6 }
+};
+
+
+// ════════════════════════════════════════════════════════════════
+//  ① 웹 앱 — 체험 앱에서 쏘는 신호 받기
+// ════════════════════════════════════════════════════════════════
+
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    if (!p.type) return textOut('연결 성공! (type 파라미터가 없어 아무것도 하지 않았습니다) v2-2step');
+    if (p.type === 'signup') { recordSignup(p); return textOut('OK'); }
+    if (p.type === 'submit') { recordSubmit(p); return textOut('OK'); }
+    if (p.type === 'optout') { return htmlOut(doOptOut(p.email)); }
+    return textOut('알 수 없는 type: ' + p.type);
+  } catch (err) {
+    console.error('doGet 실패: ' + err + '\n' + (err.stack || ''));
+    return textOut('Error: ' + err.message);
+  }
+}
+
+function doPost(e) { return doGet(e); }
+
+function textOut(s) { return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT); }
+function htmlOut(s) { return HtmlService.createHtmlOutput(s); }
+
+
+// ── 신청 한 줄 쌓기 + 환영 메일 바로 발송 (이미 있는 이메일이면 아무것도 안 함) ──
+function recordSignup(p) {
+  const sh    = getSheet(CFG.sheetSignup);
+  const email = normEmail(p.email);
+  if (!email) return;
+  if (findSignupRow(sh, email) > 0) { console.log('이미 등록된 신청자, 건너뜀: ' + email); return; }
+
+  const startDate = p.startDate || todayStr();
+  sh.appendRow([new Date(), p.name || '', email, startDate, p.struggle || '', '', '']);
+  console.log('신청 기록: ' + email);
+
+  const row = findSignupRow(sh, email);
+  const u = userOf(email, String(p.name || '').trim(), startDate, row, []);
+  sendOne(sh, u, { code: 'w', subject: subjWelcome(u), body: bodyWelcome(u) });
+}
+
+
+// ── 단계 제출 한 줄 쌓기 (같은 사람 같은 단계는 한 번만) ──
+function recordSubmit(p) {
+  const sh    = getSheet(CFG.sheetSubmit);
+  const email = normEmail(p.email);
+  const step  = Number(p.day) || 0;
+  if (!email || !step) return;
+
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (normEmail(rows[i][COL.submit.email - 1]) === email && Number(rows[i][COL.submit.day - 1]) === step) {
+      console.log('이미 기록된 단계, 건너뜀: ' + email + ' / ' + step); return;
+    }
+  }
+  sh.appendRow([new Date(), email, p.name || '', step, p.dateKey || todayStr(), p.selfCheck || '']);
+  console.log('제출 기록: ' + email + ' ' + step + '단계');
+}
+
+
+// ── 수신거부 처리 ──
+function doOptOut(email) {
+  const e  = normEmail(email);
+  const sh = getSheet(CFG.sheetSignup);
+  const r  = findSignupRow(sh, e);
+  if (r > 0) { sh.getRange(r, COL.signup.optout).setValue('Y'); console.log('수신거부 처리: ' + e); }
+  return '<div style="font-family:sans-serif;text-align:center;padding:60px 20px;color:#3A2A24">' +
+         '<div style="font-size:40px">✅</div>' +
+         '<h2 style="font-size:18px">수신거부 처리되었습니다</h2>' +
+         '<p style="font-size:14px;color:#7A6054;line-height:1.8">' +
+         '앞으로 체험 안내 메일을 보내지 않습니다.<br>체험 페이지는 그대로 이용하실 수 있어요.</p></div>';
+}
+
+
+// ════════════════════════════════════════════════════════════════
+//  ② 자동 발송 — 트리거가 부르는 함수 3개
+// ════════════════════════════════════════════════════════════════
+
+// 10분마다 — AI 피드백이 들어온 단계가 있으면 피드백 메일
+//   피드백 메일은 수신거부와 상관없이 보냅니다 (본인이 녹음해서 요청한 결과라서)
+function sendFeedbackMails() {
+  runBatch(function (u) {
+    for (let step = 1; step <= CFG.trialDays; step++) {
+      if (!u.steps[step] || u.sent.indexOf('f' + step) > -1) continue;
+      const fb = fetchFeedback(u.email, step);
+      if (!fb) continue;
+      u.feedback = fb.text; u.prevFeedback = fb.prev;
+      return step === 1
+        ? { code: 'f1', subject: subjFeedback1(u), body: bodyFeedback1(u), always: true }
+        : { code: 'f2', subject: subjFeedback2(u), body: bodyFeedback2(u), always: true };
+    }
+    return null;
+  }, true);
+}
+
+// 20시 — 아직 안 한 사람에게 한 번씩만
+//   1단계 안 함 : 신청 당일·다음날 저녁 중 한 번 (n1)
+//   2단계 안 함 : 피드백 메일을 받은 다음 날부터 저녁 한 번 (n2)
+function sendEveningMails() {
+  runBatch(function (u) {
+    if (u.dayNo > CFG.accessDays) return null;
+    if (!u.steps[1]) {
+      if (u.dayNo > 2 || u.sent.indexOf('n1') > -1) return null;
+      return { code: 'n1', subject: subjNudge1(u), body: bodyNudge1(u) };
+    }
+    if (!u.steps[2]) {
+      if (u.sent.indexOf('f1') === -1 || u.sent.indexOf('n2') > -1) return null;
+      if (u.steps[1] >= todayStr()) return null;        // 1단계 낸 날 저녁엔 안 보냄
+      return { code: 'n2', subject: subjNudge2(u), body: bodyNudge2(u) };
+    }
+    return null;
+  });
+}
+
+// 09시 — 6일째, 1단계라도 한 사람에게 마감 안내 1통
+function sendWrapUpMails() {
+  runBatch(function (u) {
+    if (u.dayNo !== CFG.closingNotice || !u.steps[1] || u.sent.indexOf('c') > -1) return null;
+    return { code: 'c', subject: subjClosing(u), body: bodyClosing(u) };
+  });
+}
+
+
+// ── 공통 실행부 ──
+// pick(u) 가 {code, subject, body} 를 돌려주면 발송하고, null 이면 건너뜁니다.
+// quiet = true 면 '발송 0통' 로그를 남기지 않음 (10분마다 도는 작업용)
+function runBatch(pick, quiet) {
+  const sh   = getSheet(CFG.sheetSignup);
+  const rows = sh.getDataRange().getValues();
+  if (rows.length < 2) return;
+
+  const subs = loadSubmissionIndex();
+  let sentCount = 0;
+
+  for (let i = 1; i < rows.length; i++) {
+    const row   = rows[i];
+    const email = normEmail(row[COL.signup.email - 1]);
+    const startDate = toDateStr(row[COL.signup.start - 1]);
+    if (!email || !startDate) continue;
+
+    const u = userOf(email, String(row[COL.signup.name - 1] || '').trim(), startDate, i + 1,
+                     String(row[COL.signup.sent - 1] || '').split(',').map(function (s) { return s.trim(); }));
+    u.steps  = subs[email] || {};
+    u.optout = String(row[COL.signup.optout - 1] || '').trim().toUpperCase() === 'Y';
+    if (u.dayNo > CFG.accessDays + 1) continue;          // 끝난 지 오래된 사람은 아예 안 봄
+
+    const job = pick(u);
+    if (!job) continue;
+    if (u.optout && !job.always) continue;
+    if (sendOne(sh, u, job)) sentCount++;
+  }
+  if (!quiet || sentCount) console.log('발송 ' + sentCount + '통');
+}
+
+function userOf(email, name, startDate, rowIndex, sent) {
+  return {
+    rowIndex:  rowIndex,
+    name:      name,
+    email:     email,
+    startDate: startDate,
+    sent:      sent,
+    steps:     {},
+    dayNo:     dayNoOf(startDate),
+    link:      CFG.trialBaseUrl + '?e=' + encodeURIComponent(email),
+    resultLink: CFG.trialBaseUrl + 'result.html?e=' + encodeURIComponent(email),
+    closeDate: prettyDate(dateAfter(startDate, CFG.accessDays))
+  };
+}
+
+function sendOne(sh, u, job) {
+  if (MailApp.getRemainingDailyQuota() < 5) {
+    notifyAdmin('⚠️ 메일 할당량 부족', '남은 할당량이 부족해 체험 메일 발송을 멈췄습니다. (' + job.code + ' → ' + u.email + ')');
+    return false;
+  }
+  if (CFG.dryRun) { console.log('[DRYRUN] → ' + u.email + ' / ' + job.code + ' / ' + job.subject); return true; }
+  try {
+    MailApp.sendEmail({ to: u.email, subject: job.subject, htmlBody: job.body, name: CFG.senderName });
+    markSent(sh, u.rowIndex, u.sent, job.code);
+    u.sent.push(job.code);
+    console.log('발송 완료 → ' + u.email + ' / ' + job.code);
+    return true;
+  } catch (err) {
+    console.error('발송 실패 (' + u.email + '): ' + err);
+    return false;
+  }
+}
+
+// Firestore 에서 이 사람의 단계별 AI 피드백 읽기 → { text, prev } (없으면 null)
+function fetchFeedback(email, step) {
+  const body = { structuredQuery: { from: [{ collectionId: 'trialSubmissions' }],
+    where: { fieldFilter: { field: { fieldPath: 'email' }, op: 'EQUAL', value: { stringValue: email } } } } };
+  const res = UrlFetchApp.fetch(CFG.firestore + ':runQuery?key=' + CFG.apiKey, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) { console.error('Firestore 읽기 실패: ' + res.getContentText().slice(0, 300)); return null; }
+  const byStep = {};
+  JSON.parse(res.getContentText()).forEach(function (r) {
+    if (!r.document) return;
+    const f = r.document.fields || {};
+    const s = Number((f.day || {}).integerValue || 0);
+    const t = ((f.aiFeedback || {}).stringValue || '').trim();
+    if (s && t) byStep[s] = t;
+  });
+  return byStep[step] ? { text: byStep[step], prev: byStep[step - 1] || '' } : null;
+}
+
+
+// ════════════════════════════════════════════════════════════════
+//  ③ 메일 문안
+// ════════════════════════════════════════════════════════════════
+
+const SUBJECT_PREFIX = '[쉐도잉 체험] ';
+function subj(text) { return SUBJECT_PREFIX + text; }
+
+// ── 공통 껍데기 ──
+function mailShell(u, inner, preheader) {
+  const optOutUrl = ScriptApp.getService().getUrl() + '?type=optout&email=' + encodeURIComponent(u.email);
+  const pre = preheader
+    ? '<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">' + preheader +
+      '&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;' +
+      '&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>'
+    : '';
+  const header =
+    '<div style="text-align:center;padding-bottom:15px;margin-bottom:20px;border-bottom:1px solid #E8D4DA;">' +
+      '<p style="margin:0 0 3px;font-size:11px;font-weight:800;letter-spacing:.14em;color:#C49AAA;">LJ ENGLISH CLASS</p>' +
+      '<p style="margin:0;font-size:14.5px;font-weight:800;color:#9A6070;">🎧 쉐도잉 2단계 체험</p>' +
+    '</div>' +
+    '<p style="margin:0 0 18px;font-size:15px;">안녕하세요, <strong>LJ쌤</strong>입니다. 😊</p>';
+  return '' + pre +
+  '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif;background:#FAF8F5;padding:32px 16px;">' +
+    '<div style="max-width:520px;margin:0 auto;background:#FFFFFF;border:1px solid #E8D4DA;border-radius:20px;padding:34px 26px;color:#3A2A24;line-height:1.8;font-size:15px;">' +
+      header + inner +
+    '</div>' +
+    '<p style="max-width:520px;margin:16px auto 0;text-align:center;font-size:11px;color:#B09A90;line-height:1.8;">' +
+      'LJ ENGLISH CLASS · 쉐도잉 2단계 체험<br>' +
+      '<a href="' + optOutUrl + '" style="color:#B09A90;">안내 메일 그만 받기</a>' +
+    '</p>' +
+  '</div>';
+}
+
+function btn(link, label) {
+  return '<div style="text-align:center;margin:26px 0;">' +
+    '<a href="' + link + '" style="display:inline-block;background:#9A6070;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:800;padding:15px 32px;border-radius:100px;">' +
+      label + '</a></div>';
+}
+
+function scriptBox() {
+  return '<div style="background:#FAF8F5;border:1px solid #E8D4DA;border-radius:14px;padding:18px 20px;margin:20px 0;">' +
+    '<p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;color:#C49AAA;">🎬 오늘 녹음할 대사 · 알렉사 광고 첫 장면</p>' +
+    '<p style="margin:0;font-size:15px;color:#3A2A24;line-height:1.9;font-family:Georgia,serif;">' + SCRIPT_LINES.join('<br>') + '</p>' +
+  '</div>';
+}
+
+function esc(t) { return String(t || '').replace(/[&<>]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]; }); }
+
+function feedbackBox(text, label) {
+  const html = esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  return '<div style="background:#EEF0FB;border-radius:14px;padding:18px 20px;margin:20px 0;">' +
+    '<p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;color:#6366F1;">' + label + '</p>' +
+    '<p style="margin:0;font-size:15px;color:#1F2937;line-height:1.9;">' + html + '</p>' +
+  '</div>';
+}
+
+function giftBox() {
+  return '<div style="background:#FFF7E6;border:2px solid #F6C566;border-radius:16px;padding:18px 20px;margin:22px 0;text-align:center;">' +
+    '<p style="margin:0 0 4px;font-size:13px;font-weight:800;color:#B7791F;">🎁 완주 선물</p>' +
+    '<p style="margin:0;font-size:17px;font-weight:800;color:#3A2A24;">' + CFG.gift.title + '</p>' +
+    '<p style="margin:6px 0 14px;font-size:13.5px;color:#7A6054;">' + CFG.gift.desc + '</p>' +
+    '<a href="' + CFG.gift.url + '" style="display:inline-block;background:#D69E2E;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:800;padding:12px 26px;border-radius:100px;">받으러 가기 →</a>' +
+    '<p style="margin:10px 0 0;font-size:13px;color:#7A6054;">비밀번호 <strong>' + CFG.gift.password + '</strong></p>' +
+  '</div>';
+}
+
+// 본 챌린지 안내 + VOD 업셀. 가격이 나오는 세 메일(완주/미완주/마감)이 이걸 같이 씁니다.
+//
+// 가격 구조 (images/pricing-3options.src.html 과 동일하게 유지할 것)
+//   기본 : 참여비 8만원 + 보증금 4만원 = 12만원/월 → 환급 후 실제 월 8만원
+//   VOD  : 챌린지 12만원 + VOD 4만원  = 16만원/월 → 환급 후 실제 월 12만원
+//   (리스닝 클래스 수강생은 참여비 무료 — 메일에는 넣지 않음. 해당자가 적고 설명이 길어짐)
+function ctaFullChallenge() {
+  return '<div style="background:#F2E4E9;border-radius:16px;padding:20px;margin:24px 0 0;">' +
+    '<p style="margin:0 0 12px;font-size:15px;font-weight:800;color:#7A4A5A;">📚 쉐도잉 챌린지 (한 달)</p>' +
+    '<p style="margin:0 0 14px;font-size:14px;color:#3A2A24;line-height:2;">' +
+      '· 매일 새로운 미션 + 인증<br>' +
+      '· <strong>선생님의 1:1 음성 피드백</strong> ← 체험에 없던 것<br>' +
+      '· 팀 오픈채팅방에서 함께 완주<br>' +
+      '· 발음 클리닉 전체 개방' +
+    '</p>' +
+    '<div style="background:#FFFFFF;border-radius:12px;padding:14px 16px;font-size:14px;color:#3A2A24;line-height:1.9;">' +
+      '참여비 <strong>8만원</strong> + 보증금 <strong>4만원</strong> = <strong>12만원 / 월</strong><br>' +
+      '<span style="color:#7A6054;font-size:13px;">매주 5일 이상 인증 → 1만원씩 환급<br>' +
+      '4주 모두 성공 → 보증금 4만원 전액 환불</span><br>' +
+      '👉 <strong>실제 비용 월 8만원</strong>' +
+    '</div>' +
+    '<p style="margin:12px 0 0;font-size:13px;color:#7A6054;">🗓 시작: 매달 첫째 주 월요일</p>' +
+  '</div>' +
+
+  // ── VOD 업셀 (소리 법칙 강의) ──
+  // ⚠️ 특정 발음 교정 강의가 아닙니다. 그래서 후크는 "th 발음이 안 돼요"가 아니라
+  //    **"아무리 들어도 같은 속도로 못 따라가겠어요"** 입니다. 이게 훨씬 흔한 고통이에요.
+  //    Day 2 아침 메일의 "너무 빨라서 못 따라가겠는데?" 와 이어지는 대목입니다.
+  //
+  // 📌 순서: 강의 구성 → 왜 필요한지 → 그 다음에 가격.
+  //    가격을 먼저 보여주면 16만원이라는 큰 숫자에 먼저 걸려서
+  //    '+4만원'이 눈에 안 들어옵니다. 마지막에 차액 하나만 크게 남깁니다.
+  // 📌 짧게 유지할 것. 소리 법칙을 하나하나 설명하기 시작하면 메일이 강의가 됩니다.
+  '<div style="background:#FFFFFF;border:2px solid #9A6070;border-radius:16px;padding:0;margin:14px 0 0;overflow:hidden;">' +
+
+    '<div style="background:#9A6070;padding:14px 18px;">' +
+      '<p style="margin:0 0 3px;font-size:12.5px;font-weight:700;color:#F2E4E9;">' +
+        '🎬 소리가 안 잡히거나, 속도를 못 따라가겠다면</p>' +
+      '<p style="margin:0;font-size:18px;font-weight:800;color:#FFFFFF;">VOD · 영어 소리 법칙</p>' +
+    '</div>' +
+
+    '<div style="padding:18px;">' +
+
+      // 왜 필요한지 — 강의 구성(8강/70분)은 신청서에서 보여주고, 메일에선 뺐습니다.
+      // 스펙을 나열하면 광고처럼 읽혀요. 메일은 "내 얘기다" 까지만 만들면 됩니다.
+      '<p style="margin:0;font-size:14px;color:#3A2A24;">체험하시면서 이런 적 있으셨나요?</p>' +
+      '<p style="margin:10px 0 0;padding:12px 14px;background:#F2E4E9;border-radius:10px;' +
+         'font-size:13.5px;color:#7A4A5A;line-height:1.9;">' +
+        '· 특정 소리가 계속 안 잡힌다<br>' +
+        '· 아무리 들어도 <strong>같은 속도로 못 따라가겠다</strong></p>' +
+      '<p style="margin:12px 0 0;font-size:13.5px;color:#7A6054;line-height:1.9;">' +
+        '둘 다 소리 법칙을 모르면 생기는 일이에요.<br>' +
+        '그 규칙을 먼저 알고 나면<br>' +
+        '<strong style="color:#7A4A5A;">안 들리던 구간이 갑자기 들리기 시작합니다.</strong></p>' +
+
+      // 가격 — 차액 하나만
+      '<div style="margin:18px 0 0;padding-top:16px;border-top:1px solid #E8D4DA;text-align:center;">' +
+        '<p style="margin:0 0 6px;font-size:13.5px;color:#7A6054;">챌린지에 더하면</p>' +
+        '<p style="margin:0;font-size:32px;font-weight:900;color:#9A6070;letter-spacing:-.03em;">+ 4만원</p>' +
+        '<p style="margin:8px 0 0;font-size:13.5px;color:#3A2A24;">' +
+          '<strong style="color:#7A4A5A;">200개 이상의 추가 강의 영상</strong>까지<br>함께 열립니다</p>' +
+        '<p style="margin:12px 0 0;font-size:12.5px;color:#B09A90;">' +
+          '챌린지 12만원 + VOD 4만원 = 16만원 / 월<br>' +
+          '성실 참여 시 4만원 환급 → 실제 월 12만원</p>' +
+      '</div>' +
+
+    '</div>' +
+  '</div>' +
+  btn(CFG.fullApplyUrl, '본 챌린지 신청하기 →');
+}
+
+
+// ── 환영 (신청 즉시) ──
+function subjWelcome(u) { return subj(u.name + '님, 지금 5분이면 1단계 끝나요'); }
+function bodyWelcome(u) {
+  const s =
+    '<p style="margin:0;font-size:17px;font-weight:800;">' + u.name + '님, 신청 고마워요!</p>' +
+    '<p style="margin:12px 0 0;">이 체험은 딱 <strong>녹음 두 번</strong>이에요.</p>' +
+    '<p style="margin:10px 0 0;color:#7A6054;">' +
+      '① 짧은 광고 대사 6줄을 듣고 그대로 녹음<br>' +
+      '② AI가 원본과 비교해서 고칠 곳을 메일로 보내드려요<br>' +
+      '③ 그 부분만 신경 써서 같은 대사를 한 번 더 녹음</p>' +
+    '<p style="margin:14px 0 0;">두 녹음을 나란히 들어보면, 뭘 고치면 소리가 바뀌는지 바로 들려요.<br>' +
+      '혼자 연습할 때 안 바뀌는 이유가 <strong>뭘 고쳐야 할지 몰라서</strong>라는 걸 직접 느끼실 거예요.</p>' +
+    scriptBox() +
+    '<p style="margin:0;color:#7A6054;font-size:14px;">잘하려고 하지 마세요. 처음 녹음은 지금 내 소리 그대로가 제일 좋아요.</p>' +
+    btn(u.link, '🎙️ 1단계 녹음하러 가기') +
+    '<p style="margin:0;font-size:13px;color:#B09A90;">체험 페이지는 ' + u.closeDate + '까지 열려 있어요.</p>';
+  return mailShell(u, s, '광고 대사 6줄, 한 번 녹음하면 AI가 고칠 곳을 알려드려요.');
+}
+
+// ── 1단계 피드백 (AI 분석 도착 즉시) ──
+function subjFeedback1(u) { return subj(u.name + '님 녹음 분석이 도착했어요'); }
+function bodyFeedback1(u) {
+  const s =
+    '<p style="margin:0;font-size:17px;font-weight:800;">' + u.name + '님, 1단계 녹음 잘 들었어요.</p>' +
+    '<p style="margin:12px 0 0;">원본 광고와 ' + u.name + '님 녹음을 단어 하나하나 맞대어 비교했어요.<br>' +
+      '아래에서 짚은 부분만 고치면 같은 대사가 훨씬 원어민처럼 들려요.</p>' +
+    feedbackBox(u.feedback, '🔎 AI 발음 분석 · 1단계') +
+    '<p style="margin:0;"><strong>2단계가 열렸어요.</strong><br>' +
+      '원본을 한 번 더 듣고, 위에서 짚은 부분만 신경 써서 같은 대사를 다시 녹음해 보세요.</p>' +
+    btn(u.link, '🎙️ 2단계 다시 녹음하기') +
+    '<p style="margin:0;font-size:13px;color:#7A6054;">2단계까지 마치면 두 녹음 비교 리포트와 <strong>완주 선물</strong>을 드려요 🎁</p>';
+  return mailShell(u, s, '고칠 곳만 짚었어요. 2단계에서 한 번만 다시 녹음하면 끝나요.');
+}
+
+// ── 2단계 비교 피드백 + 선물 + 본 챌린지 ──
+function subjFeedback2(u) { return subj(u.name + '님, 2단계 완주! 비교 분석과 선물이에요 🎁'); }
+function bodyFeedback2(u) {
+  const s =
+    '<p style="margin:0;font-size:17px;font-weight:800;">' + u.name + '님, 2단계까지 해내셨어요! 🎉</p>' +
+    '<p style="margin:12px 0 0;">1단계와 2단계 녹음을 비교한 결과예요.</p>' +
+    feedbackBox(u.feedback, '🔎 1단계 → 2단계 비교') +
+    btn(u.resultLink, '🎧 두 녹음 나란히 듣기') +
+    giftBox() +
+    '<p style="margin:24px 0 0;">피드백 한 번 받고 다시 했을 뿐인데 소리가 달라졌죠.<br>' +
+      '이게 <strong>매일 한 바퀴씩</strong> 돌면 한 달 뒤엔 어떻게 될까요?</p>' +
+    '<p style="margin:12px 0 0;color:#7A6054;">본 챌린지에서는 AI가 아니라 <strong>LJ쌤이 직접</strong> 매일 녹음을 듣고 피드백해 드려요.<br>' +
+      'AI가 못 잡는 입 모양, 습관, 감정 톤까지요.</p>' +
+    ctaFullChallenge();
+  return mailShell(u, s, '두 녹음 비교 결과와 리스닝 부스터 2종을 보내드려요.');
+}
+
+// ── 1단계 안 한 사람 (저녁 1번) ──
+function subjNudge1(u) { return subj(u.name + '님, 대사 6줄이면 끝나요'); }
+function bodyNudge1(u) {
+  const s =
+    '<p style="margin:0;font-size:17px;font-weight:800;">' + u.name + '님, 오늘 5분 있으세요?</p>' +
+    '<p style="margin:12px 0 0;">체험은 녹음 두 번이 전부예요. 첫 녹음은 아래 6줄이 끝이에요.</p>' +
+    scriptBox() +
+    '<p style="margin:0;">녹음만 올려 주시면 나머지는 AI가 해요.<br>' +
+      '원본과 비교해서 <strong>어디가 다르게 들리는지</strong> 메일로 바로 보내드려요.</p>' +
+    btn(u.link, '🎙️ 1단계 녹음하러 가기') +
+    '<p style="margin:0;font-size:13px;color:#B09A90;">이 메일은 한 번만 보내드려요.</p>';
+  return mailShell(u, s, '녹음 한 번만 올려 주시면 AI가 고칠 곳을 알려드려요.');
+}
+
+// ── 2단계 안 한 사람 (다음 날부터 저녁 1번) ──
+function subjNudge2(u) { return subj(u.name + '님, 녹음 한 번만 더 하면 완주예요'); }
+function bodyNudge2(u) {
+  const s =
+    '<p style="margin:0;font-size:17px;font-weight:800;">' + u.name + '님, 2단계 하나만 남았어요.</p>' +
+    '<p style="margin:12px 0 0;">어제 받은 피드백, 기억나세요? 그 부분만 신경 써서 같은 대사를 한 번 더 녹음하면 끝이에요.</p>' +
+    '<p style="margin:12px 0 0;color:#7A6054;">진짜 차이는 두 번째 녹음에서 들려요.<br>' +
+      '1단계 녹음만으로는 내가 뭘 고칠 수 있는지 알 수 없거든요.</p>' +
+    btn(u.link, '🎙️ 2단계 녹음하러 가기') +
+    '<p style="margin:0;font-size:13px;color:#7A6054;">완주하면 비교 리포트 + <strong>' + CFG.gift.title + '</strong> 선물을 드려요 🎁</p>';
+  return mailShell(u, s, '같은 대사 한 번 더. 완주 선물도 기다리고 있어요.');
+}
+
+// ── 마감 안내 (6일째) ──
+function subjClosing(u) { return subj('내일 체험 페이지가 닫혀요'); }
+function bodyClosing(u) {
+  const done = !!u.steps[2];
+  const s =
+    '<p style="margin:0;font-size:17px;font-weight:800;">' + u.name + '님, 체험 페이지가 내일(' + u.closeDate + ') 닫혀요.</p>' +
+    (done
+      ? '<p style="margin:12px 0 0;">닫히기 전에 1단계·2단계 녹음을 한 번 더 들어보세요. 다시 들어도 차이가 들릴 거예요.</p>' +
+        btn(u.resultLink, '🎧 두 녹음 다시 듣기')
+      : '<p style="margin:12px 0 0;">2단계 녹음이 아직 남아 있어요. 오늘 하시면 비교 리포트와 완주 선물까지 받으실 수 있어요.</p>' +
+        btn(u.link, '🎙️ 2단계 녹음하러 가기')) +
+    '<p style="margin:20px 0 0;">혼자 하면 사흘, 같이 하면 한 달이 가요.<br>' +
+      '매일 녹음하고 LJ쌤 피드백 받으면서 소리를 바꾸고 싶다면 본 챌린지에서 만나요.</p>' +
+    ctaFullChallenge();
+  return mailShell(u, s, '체험 녹음은 내일까지 다시 들을 수 있어요.');
+}
+
+
+// ════════════════════════════════════════════════════════════════
+//  ④ 도우미
+// ════════════════════════════════════════════════════════════════
+
+function getSheet(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (sh) return sh;
+
+  sh = ss.insertSheet(name);
+  const head = (name === CFG.sheetSignup)
+    ? ['신청시각', '이름', '이메일', '시작일', '답답한점', '보낸메일', '수신거부']
+    : ['제출시각', '이메일', '이름', '단계', '날짜', '막힌소리'];
+  sh.appendRow(head);
+  sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+function findSignupRow(sh, email) {
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (normEmail(rows[i][COL.signup.email - 1]) === normEmail(email)) return i + 1;
+  }
+  return -1;
+}
+
+// 이메일별로 낸 단계 → { 'a@b.com': {1: '2026-10-28', 2: '2026-10-29'} }
+function loadSubmissionIndex() {
+  const sh   = getSheet(CFG.sheetSubmit);
+  const rows = sh.getDataRange().getValues();
+  const out  = {};
+  for (let i = 1; i < rows.length; i++) {
+    const e    = normEmail(rows[i][COL.submit.email - 1]);
+    const step = Number(rows[i][COL.submit.day - 1]);
+    if (!e || !step) continue;
+    if (!out[e]) out[e] = {};
+    if (!out[e][step]) out[e][step] = toDateStr(rows[i][COL.submit.dateKey - 1]) || todayStr();
+  }
+  return out;
+}
+
+function markSent(sh, rowIndex, sentArr, code) {
+  const list = sentArr.filter(function (s) { return s; });
+  list.push(code);
+  sh.getRange(rowIndex, COL.signup.sent).setValue(list.join(','));
+}
+
+function normEmail(s) { return String(s || '').trim().toLowerCase(); }
+
+function todayStr() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+// 시트 셀이 날짜형일 수도, 문자열일 수도 있어서 둘 다 받습니다
+function toDateStr(v) {
+  if (!v) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  const s = String(v).trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+// 시작일 기준 오늘이 며칠차인가 (시작일 당일 = 1)
+function dayNoOf(startDate) {
+  const s = new Date(startDate + 'T00:00:00');
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.floor((t - s) / 86400000) + 1;
+}
+
+function dateAfter(startDate, n) {
+  const d = new Date(startDate + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function prettyDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return dateStr;
+  const dow = ['일','월','화','수','목','금','토'][d.getDay()];
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + dow + ')';
+}
+
+function notifyAdmin(subject, body) {
+  if (!CFG.adminEmail) return;
+  try {
+    MailApp.sendEmail({ to: CFG.adminEmail, subject: subject, body: body, name: '체험 메일 시스템' });
+  } catch (e) {
+    console.error('관리자 알림 실패: ' + e);
+  }
+}
+
+
+
+// ════════════════════════════════════════════════════════════════
+//  ⑤ 설치 · 점검용 함수 (수동 실행)
+// ════════════════════════════════════════════════════════════════
+
+// 한 번만 실행하세요. 예전 트리거(07시 포함)를 지우고 새로 3개를 만듭니다.
+function 설치_트리거만들기() {
+  const mine = ['sendMorningMails', 'sendEveningMails', 'sendWrapUpMails', 'sendFeedbackMails'];
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (mine.indexOf(t.getHandlerFunction()) > -1) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('sendFeedbackMails').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('sendEveningMails').timeBased().atHour(20).everyDays(1).create();
+  ScriptApp.newTrigger('sendWrapUpMails').timeBased().atHour(9).everyDays(1).create();
+  getSheet(CFG.sheetSignup);
+  getSheet(CFG.sheetSubmit);
+  console.log('트리거 3개 생성 완료 (10분마다 피드백 / 20시 / 09시)');
+}
+
+// 실제 발송 없이, 지금 누구에게 어떤 메일이 나갈지만 로그로
+function 테스트_오늘발송대상보기() {
+  const keep = CFG.dryRun;
+  CFG.dryRun = true;
+  console.log('───── 피드백 ─────'); sendFeedbackMails();
+  console.log('───── 저녁 ─────');   sendEveningMails();
+  console.log('───── 마감 ─────');   sendWrapUpMails();
+  CFG.dryRun = keep;
+}
+
+// 나에게 견본 메일 6종을 보내봅니다 (문안 확인용)
+function 테스트_견본메일받아보기() {
+  const u = userOf(CFG.adminEmail, '테스트', todayStr(), 0, []);
+  u.steps = { 1: todayStr() };
+  u.feedback = 'Check this OUT 한번에~ "체킷디사웃"\nGAME day — game 길고 세게\nPrime VIDEO 비 강세\n**rosé** 로제이~ 끝 올리기\n\n첫 녹음인데 리듬이 좋아요! 👏';
+  const list = [
+    [subjWelcome(u),   bodyWelcome(u)],
+    [subjFeedback1(u), bodyFeedback1(u)],
+    [subjNudge1(u),    bodyNudge1(u)],
+    [subjNudge2(u),    bodyNudge2(u)],
+    [subjFeedback2(u), bodyFeedback2(u)],
+    [subjClosing(u),   bodyClosing(u)]
+  ];
+  list.forEach(function (m, i) {
+    MailApp.sendEmail({ to: CFG.adminEmail, subject: '[견본' + (i + 1) + '] ' + m[0], htmlBody: m[1], name: CFG.senderName });
+  });
+  console.log('견본 6통 발송 → ' + CFG.adminEmail);
+}

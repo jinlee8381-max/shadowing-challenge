@@ -1,0 +1,274 @@
+<style>
+    /* ── Form ── */
+    #apply { background: var(--card); }
+
+    .form-group { margin-bottom: 22px; }
+
+    .form-label { display: block; font-size: .88rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .form-label .req { color: var(--wine); margin-left: 2px; }
+
+    .form-hint { font-size: .78rem; color: var(--text-mute); margin-bottom: 8px; line-height: 1.65; word-break: keep-all; }
+
+    .form-input {
+      display: block;
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 13px 15px;
+      font-size: .95rem;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--wine-light);
+      box-shadow: 0 0 0 3px rgba(154,96,112,.1);
+    }
+
+    .radio-opts { display: flex; flex-direction: column; gap: 8px; }
+
+    .radio-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all .22s;
+    }
+
+    .radio-opt:hover { border-color: var(--wine-light); background: var(--wine-pale); }
+    .radio-opt.selected { border-color: var(--wine); background: var(--wine-pale); }
+    .radio-opt input[type="radio"] { flex-shrink: 0; margin-top: 3px; accent-color: var(--wine); }
+    .radio-opt-text { font-size: .88rem; line-height: 1.6; color: var(--text-mid); word-break: keep-all; }
+    .radio-opt.selected .radio-opt-text { color: var(--wine-dark); font-weight: 600; }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--wine-pale);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-wrap input[type="checkbox"] { flex-shrink: 0; margin-top: 3px; accent-color: var(--wine); }
+    .checkbox-text { font-size: .85rem; color: var(--text-mid); line-height: 1.75; word-break: keep-all; }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      background: var(--wine);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-sm);
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover { background: var(--wine-dark); }
+    .btn-primary:active { transform: scale(.99); }
+    .btn-primary:disabled { background: var(--text-mute); cursor: not-allowed; }
+
+    .btn-outline {
+      display: block;
+      width: 100%;
+      background: transparent;
+      color: var(--wine-dark);
+      border: 1.5px solid var(--wine-light);
+      border-radius: var(--r-sm);
+      padding: 14px;
+      font-size: .94rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover { background: var(--wine-pale); }
+    .btn-outline:active { transform: scale(.99); }
+
+    #formError { color: var(--wine-dark); font-size: .84rem; text-align: center; margin-top: 12px; display: none; }
+
+    /* ── Success ── */
+    #successMsg { display: none; text-align: center; padding: 30px 0 10px; animation: fadeUp .5s ease both; }
+    .success-icon { font-size: 3.2rem; margin-bottom: 16px; }
+    .success-title { font-size: 1.3rem; font-weight: 800; color: var(--text); margin-bottom: 10px; word-break: keep-all; }
+    .success-desc { font-size: .9rem; color: var(--text-mid); line-height: 1.85; word-break: keep-all; margin-bottom: 24px; }
+    .success-desc strong { color: var(--wine-dark); }
+
+    /* ── 레벨테스트 안내 (완료 화면) ── */
+    .leveltest-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px 18px;
+      margin-top: 22px;
+      text-align: left;
+    }
+
+    .leveltest-label {
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--wine-light);
+      margin-bottom: 7px;
+    }
+
+    .leveltest-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      letter-spacing: -.02em;
+      word-break: keep-all;
+      margin-bottom: 9px;
+    }
+
+    .leveltest-desc {
+      font-size: .84rem;
+      color: var(--text-mid);
+      line-height: 1.75;
+      word-break: keep-all;
+      margin-bottom: 15px;
+    }
+
+    .leveltest-desc strong { color: var(--wine-dark); font-weight: 700; }
+
+    .mail-note {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: var(--r-sm);
+      padding: 13px;
+      font-size: .8rem;
+      color: var(--text-mute);
+      line-height: 1.7;
+      margin-top: 18px;
+      word-break: keep-all;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 0 40px;
+      font-size: .78rem;
+      color: var(--text-mute);
+      line-height: 1.8;
+    }
+
+    footer a { color: var(--wine); text-decoration: none; font-weight: 600; }
+    footer { background: var(--bg); }
+    .brand-foot { margin-top: 10px; font-size: .74rem; font-weight: 800; letter-spacing: .16em; color: var(--wine-light); }
+</style>
+
+<!-- ════════ 신청 폼 ════════ -->
+<section id="apply">
+  <div class="wrap">
+
+    <!-- 크레킷 블록은 폼 제출(submit)이 막혀 있어 form 대신 div + 버튼 클릭으로 처리 -->
+    <div id="applyForm">
+      <p class="sec-label">Apply</p>
+      <h2 class="sec-title">무료 체험 시작하기</h2>
+
+      <div class="form-group">
+        <label class="form-label" for="name">이름<span class="req">*</span></label>
+        <p class="form-hint">앱에서 불러드릴 이름이에요</p>
+        <input type="text" id="name" class="form-input" placeholder="예) 이지은" autocomplete="name" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">이메일<span class="req">*</span></label>
+        <p class="form-hint">이 주소로 체험 링크를 바로 보내드려요</p>
+        <input type="email" id="email" class="form-input" placeholder="example@gmail.com" autocomplete="email" inputmode="email" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">지금 가장 답답한 건 뭔가요?<span class="req">*</span></label>
+        <p class="form-hint">골라주신 걸로 피드백에서 어디에 집중할지 잡아드려요</p>
+        <div class="radio-opts" id="struggleOpts">
+          <label class="radio-opt">
+            <input type="radio" name="struggle" value="듣기 — 아는 단어인데 귀에 안 꽂혀요">
+            <span class="radio-opt-text">아는 단어인데 귀에 안 꽂혀요</span>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="struggle" value="말하기 — 입이 안 떨어져요">
+            <span class="radio-opt-text">머리로는 아는데 입이 안 떨어져요</span>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="struggle" value="방법 — 쉐도잉을 어떻게 하는 건지 모르겠어요">
+            <span class="radio-opt-text">쉐도잉을 제대로 하는 방법을 모르겠어요</span>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="struggle" value="습관 — 매일 하는 습관이 안 잡혀요">
+            <span class="radio-opt-text">매일 하고 싶은데 습관이 안 잡혀요</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="privacy">
+          <span class="checkbox-text">
+            개인정보(이름·이메일) 수집 및 이용에 동의합니다.
+            수집한 정보는 체험 진행과 안내 목적으로만 사용하며, 언제든 삭제를 요청하실 수 있어요.
+          </span>
+        </label>
+      </div>
+
+      <button type="button" class="btn-primary" id="submitBtn">무료 체험 바로 시작하기</button>
+      <p id="formError"></p>
+    </div>
+
+    <!-- 신청 완료 -->
+    <div id="successMsg">
+      <div class="success-icon">🎉</div>
+      <h2 class="success-title" id="successTitle">신청이 완료됐어요!</h2>
+      <p class="success-desc" id="successDesc">
+        <strong id="successName">회원</strong>님, 지금 바로 1단계 녹음을 시작할 수 있어요. 5분이면 돼요.
+      </p>
+      <a href="#" class="btn-primary" id="startBtn">🎙️ 바로 1단계 녹음하기 →</a>
+
+      <!-- 레벨테스트 — 시작 전 '지금 실력' 재두기 (5일 뒤 리포트에서 다시 비교) -->
+      <div class="leveltest-box" id="levelTestBox">
+        <p class="leveltest-label">Before</p>
+        <p class="leveltest-title">시작하기 전에,<br>지금 얼마나 들리는지 재볼까요?</p>
+        <p class="leveltest-desc">
+          Friends 한 장면 받아쓰기 20문항, 5분이면 끝나요.<br>
+          녹음을 마친 뒤 해도 괜찮아요. <strong>지금 내 리스닝 레벨</strong>을 알려드려요.
+        </p>
+        <a href="#" class="btn-outline" id="levelTestBtn" target="_blank" rel="noopener">🎧 리스닝 레벨테스트 하기 →</a>
+      </div>
+
+      <!-- ⚠️ EmailJS welcomeTemplateId 를 실제 값으로 넣은 뒤, 아래 style="display:none" 만 지우면 다시 표시됩니다 -->
+      <p class="mail-note" id="mailNote" style="display:none">
+        입력하신 이메일로도 체험 링크를 보내드렸어요.<br>
+        메일이 안 보이면 <strong>스팸함</strong>도 확인해주세요!
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    LJ CLASS · 쉐도잉 챌린지<br>
+    이미 체험 중이신가요? <a href="{{TRIAL_BASE}}" target="_top">내 체험 현황 보기 →</a>
+    <p class="brand-foot">LJ ENGLISH</p>
+  </div>
+</footer>

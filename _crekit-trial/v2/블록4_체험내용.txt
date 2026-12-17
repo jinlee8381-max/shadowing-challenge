@@ -1,0 +1,104 @@
+<style>
+/* 특강 덱(deck-1126) 틀을 그대로 옮김 — 흰 바탕 · 얇은 회색 테두리 카드 · 진한 글씨 · 베리 강조 · 검은 칩 · 회색 띠 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+:root {
+  --ink: #16141B;
+  --ink2: #2B2830;
+  --mid: #4E4954;
+  --mute: #6B6470;
+  --soft: #8B8490;
+  --line: #E4E2E6;
+  --bar: #F0EFF2;
+  --paper: #FAFAFA;
+  --card: #FFFFFF;
+  --berry: #A3175A;
+  --berry-dark: #86124A;
+  --berry-tint: #FBF0F5;
+  --berry-line: #E9BCD1;
+  --r: 18px;
+  --r-sm: 14px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #FFFFFF;
+  color: var(--ink);
+  line-height: 1.6;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+section { padding: 40px 0; }
+/* 덱: 위 작은 글 → 제목 → 가는 줄 */
+.eb { font-size: .8rem; font-weight: 700; color: var(--mute); margin-bottom: 6px; letter-spacing: .02em; }
+.t { font-size: 1.5rem; font-weight: 800; line-height: 1.32; letter-spacing: -.04em; }
+.rule { height: 2px; background: var(--line); margin: 16px 0 22px; border-radius: 2px; }
+.em { color: var(--berry); font-style: normal; }
+/* 덱: 아래 회색 띠 한 줄 */
+.fo { background: var(--bar); border-radius: var(--r-sm); padding: 15px 18px; font-size: .95rem; font-weight: 700; line-height: 1.6; color: var(--ink); }
+/* 덱: 검은 칩 */
+.chip { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: #FFFFFF; background: var(--ink2); border-radius: 999px; padding: 4px 12px; line-height: 1.4; }
+.cap { font-size: .8rem; color: var(--mute); line-height: 1.65; margin-top: 10px; text-align: center; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+</style>
+<style>
+  .incl-grid { display: flex; flex-direction: column; gap: 10px; }
+  .incl-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 16px;
+  }
+  .incl-n {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ink2); color: #fff; font-size: .82rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; letter-spacing: 0; margin-top: 1px;
+  }
+  .incl-title { font-size: .97rem; font-weight: 800; line-height: 1.45; margin-bottom: 4px; }
+  .incl-desc { font-size: .85rem; color: var(--mid); line-height: 1.65; }
+</style>
+<style>#hero{padding:16px 0 12px}#why,#proof,#what,#preview,#how,#about,#apply{padding:16px 0}</style>
+<!-- ════════ WHAT ════════ -->
+<section id="what">
+  <div class="wrap">
+    <p class="eb">What</p>
+    <h2 class="t">녹음 두 번이면 끝나는<br>쉐도잉 무료 체험</h2>
+    <div class="rule"></div>
+    <div class="incl-grid">
+      <div class="incl-item">
+        <span class="incl-n">1</span>
+        <div>
+          <p class="incl-title">쉐도잉 하는 방법부터 알려드려요</p>
+          <p class="incl-desc">무작정 따라하지 않도록, LJ쌤이 직접 시범 보이는 강의 영상이 붙어 있어요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">2</span>
+        <div>
+          <p class="incl-title">짧은 광고 대사 6줄이 전부예요</p>
+          <p class="incl-desc">스칼렛 요한슨의 알렉사 광고 첫 장면. 한 번 녹음하는 데 5분이면 충분해요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">3</span>
+        <div>
+          <p class="incl-title">AI가 원본과 내 녹음을 비교해 드려요</p>
+          <p class="incl-desc">강세·리듬·빠진 소리를 LJ쌤 기준으로 분석해서 메일로 바로 보내드려요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">4</span>
+        <div>
+          <p class="incl-title">문장마다 어디가 뭉개지는지 짚어드려요</p>
+          <p class="incl-desc">어려운 소리는 LJ쌤 목소리 클리닉으로 바로 연결돼요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">5</span>
+        <div>
+          <p class="incl-title">처음 녹음 vs 다시 녹음, 나란히 듣기</p>
+          <p class="incl-desc">피드백 한 번에 소리가 얼마나 달라지는지 내 귀로 확인해요. 완주하면 리스닝 부스터 2종도 드려요</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,294 @@
+<style>
+  /* ── WHY · 말풍선 (덱 '고민' 말풍선 모양) ── */
+  #why { padding-top: 28px; }
+  .pain-grid { display: flex; flex-direction: column; gap: 16px; }
+  .pain-card { display: flex; align-items: flex-end; gap: 10px; max-width: 90%; animation: rise .5s ease both; }
+  .pain-card:nth-child(2) { animation-delay: .12s; flex-direction: row-reverse; align-self: flex-end; }
+  .pain-card:nth-child(3) { animation-delay: .24s; }
+  .pain-emoji {
+    flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--bar); display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem; line-height: 1;
+  }
+  .pain-q {
+    background: var(--bar); border-radius: 22px 22px 22px 6px;
+    padding: 15px 18px; font-size: 1.02rem; font-weight: 800; line-height: 1.5; letter-spacing: -.03em;
+  }
+  .pain-card:nth-child(2) .pain-q {
+    border-radius: 22px 22px 6px 22px; background: var(--card);
+    border: 2px solid var(--berry); color: var(--berry);
+  }
+  .why-close { margin-top: 26px; }
+
+  /* ── PROOF · 후기 ── */
+  .quote-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .quote-card {
+    background: var(--card); border: 1.5px solid var(--line); border-left: 4px solid var(--berry);
+    border-radius: var(--r-sm); padding: 14px 16px;
+    font-size: .95rem; font-weight: 700; line-height: 1.6; color: var(--ink);
+  }
+
+  /* ── 액자 (덱: 사진·화면은 흰 액자 하나로 통일) ── */
+  .fr { display: block; position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); padding: 8px; }
+  .shot { display: block; width: 100%; object-fit: cover; border-radius: 12px; background: var(--paper); }
+  .shot--reviews { aspect-ratio: 5 / 4; object-position: 50% 50%; }
+  .shot--app     { aspect-ratio: 6 / 5; object-position: 39% 50%; }
+  .shot-zoom {
+    position: absolute; right: 18px; bottom: 18px;
+    background: rgba(22,20,27,.78); color: #fff; font-size: .72rem; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px; pointer-events: none;
+  }
+
+  /* ── WHAT · 줄 카드 + 번호 (덱 줄 카드) ── */
+  .incl-grid { display: flex; flex-direction: column; gap: 10px; }
+  .incl-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 16px;
+  }
+  .incl-n {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ink2); color: #fff; font-size: .82rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; letter-spacing: 0; margin-top: 1px;
+  }
+  .incl-title { font-size: .97rem; font-weight: 800; line-height: 1.45; margin-bottom: 4px; }
+  .incl-desc { font-size: .85rem; color: var(--mid); line-height: 1.65; }
+
+  /* ── HOW · 3단계 (덱 '3단계 루틴' 카드: 위 굵은 줄 + STEP 칩) ── */
+  .loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .loop-step {
+    position: relative; background: var(--card);
+    border: 1.5px solid var(--line); border-top: 5px solid var(--ink2);
+    border-radius: var(--r-sm); padding: 14px 10px 14px; opacity: 0;
+  }
+  .loop-step:nth-child(3) { border-top-color: var(--berry); }
+  .loop.on .loop-step { animation: stepIn .5s cubic-bezier(.34,1.25,.64,1) both; }
+  .loop.on .loop-step:nth-child(1) { animation-delay: .05s; }
+  .loop.on .loop-step:nth-child(2) { animation-delay: .30s; }
+  .loop.on .loop-step:nth-child(3) { animation: stepIn .5s cubic-bezier(.34,1.25,.64,1) .55s both, stepDone .6s ease 1.05s both; }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes stepDone {
+    0% { box-shadow: 0 0 0 0 rgba(163,23,90,.35); }
+    60% { box-shadow: 0 0 0 8px rgba(163,23,90,0); }
+    100% { box-shadow: 0 0 0 0 rgba(163,23,90,0); }
+  }
+  .loop-step:not(:last-child)::after {
+    content: ''; position: absolute; right: -9px; top: 50%; width: 8px; height: 6px;
+    background: var(--line); transform: translateY(-50%); z-index: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loop-step { opacity: 1 !important; animation: none !important; }
+  }
+  /* 아주 작은 폰(블록 폭 300px 미만 = 화면 약 348px 이하): 세 칸이 좁아 글자가 끊기므로 한 줄에 하나씩 */
+  @media (max-width: 299px) {
+    .loop { grid-template-columns: 1fr; gap: 8px; }
+    .loop-step { padding: 14px 14px; }
+    .loop-step:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -7px; width: 6px; height: 6px; transform: translateX(-50%); }
+  }
+  .loop-step .chip { font-size: .62rem; padding: 3px 9px; margin-bottom: 9px; }
+  .loop-step:nth-child(3) .chip { background: var(--berry); }
+  .loop-t { font-size: .95rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -.03em; }
+  .loop-d { font-size: .76rem; color: var(--mid); line-height: 1.5; }
+
+  /* ── ABOUT · 실제 챌린지 (덱 '쉐도잉 챌린지' 장) ── */
+  .sec-lead { font-size: .93rem; color: var(--mid); line-height: 1.8; margin-bottom: 20px; }
+  .ch-frame { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); padding: 16px 12px 14px; }
+  .ch-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .ch-phone { width: 36%; border-radius: 14px; border: 2px solid #EADCE3; }
+  .ch-mission { width: 46%; border-radius: 12px; border: 2px solid #EADCE3; }
+  .ch-arrow { width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 13px solid #B9B4BF; flex-shrink: 0; }
+  .ch-cap { font-size: .95rem; font-weight: 800; text-align: center; margin-top: 12px; letter-spacing: -.03em; }
+  .ch-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .ch-card {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 14px 18px;
+  }
+  .ch-card img { width: 46px; height: 44px; object-fit: contain; flex-shrink: 0; }
+  .ch-card h3 { font-size: 1rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.4; }
+  .ch-card p { font-size: .85rem; color: var(--mid); line-height: 1.5; }
+  .ch-bar { margin-top: 12px; text-align: center; }
+  #about { padding-bottom: 12px; }
+  .honest { margin-top: 26px; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r); padding: 20px 18px; font-size: .92rem; color: var(--mid); line-height: 1.85; }
+  .honest strong { color: var(--ink); font-weight: 800; }
+  .honest-key { margin: 16px 0 12px; padding-top: 16px; border-top: 2px solid var(--line); font-size: 1.05rem; font-weight: 800; color: var(--berry); line-height: 1.6; letter-spacing: -.03em; }
+  .honest-fine { font-size: .8rem; color: var(--soft); line-height: 1.6; }
+</style>
+
+<!-- ════════ WHY ════════ -->
+<section id="why">
+  <div class="wrap">
+    <h2 class="t">이런 경험,<br>한 번쯤 있으셨죠?</h2>
+    <div class="rule"></div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-emoji">👂</div>
+        <p class="pain-q">“아는 단어인데<br>왜 안 들리지?”</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-emoji">🥲</div>
+        <p class="pain-q">“쉐도잉, 며칠 하다<br>그만뒀어요.”</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-emoji">🤷</div>
+        <p class="pain-q">“매일 뭘 해야 할지<br>모르겠어요.”</p>
+      </div>
+    </div>
+    <p class="fo why-close">이 모든 고민, <span class="em">바로 해결할 쉐도잉 챌린지</span>를 준비했어요.</p>
+  </div>
+</section>
+
+<!-- ════════ PROOF · 후기 ════════ -->
+<section id="proof">
+  <div class="wrap">
+    <p class="eb">Real Voices</p>
+    <h2 class="t">똑같이 포기했던 분들이<br>남긴 말이에요</h2>
+    <div class="rule"></div>
+    <div class="quote-list">
+      <div class="quote-card">“소리 법칙을 알고 쉐도잉하니까 훨씬 좋아요.”</div>
+      <div class="quote-card">“혼자였으면 포기했을 텐데, 같이 가니까 버텼어요.”</div>
+      <div class="quote-card">“이렇게 안 했으면 꾸준히 못 했을 거예요.”</div>
+    </div>
+    <a href="{{IMG}}/reviews.png" target="_blank" rel="noopener" class="fr">
+      <img src="{{IMG}}/reviews.png" alt="쉐도잉 챌린지 참여자들이 남긴 실제 후기 모음" class="shot shot--reviews" loading="lazy">
+      <span class="shot-zoom">🔍 크게 보기</span>
+    </a>
+    <p class="cap">매달 챌린지를 마친 분들이 직접 남겨주신 후기예요</p>
+  </div>
+</section>
+
+<!-- ════════ WHAT ════════ -->
+<section id="what">
+  <div class="wrap">
+    <p class="eb">What</p>
+    <h2 class="t">녹음 두 번이면 끝나는<br>쉐도잉 무료 체험</h2>
+    <div class="rule"></div>
+    <div class="incl-grid">
+      <div class="incl-item">
+        <span class="incl-n">1</span>
+        <div>
+          <p class="incl-title">쉐도잉 하는 방법부터 알려드려요</p>
+          <p class="incl-desc">무작정 따라하지 않도록, LJ쌤이 직접 시범 보이는 강의 영상이 붙어 있어요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">2</span>
+        <div>
+          <p class="incl-title">짧은 광고 대사 6줄이 전부예요</p>
+          <p class="incl-desc">스칼렛 요한슨의 알렉사 광고 첫 장면. 한 번 녹음하는 데 5분이면 충분해요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">3</span>
+        <div>
+          <p class="incl-title">AI가 원본과 내 녹음을 비교해 드려요</p>
+          <p class="incl-desc">강세·리듬·빠진 소리를 LJ쌤 기준으로 분석해서 메일로 바로 보내드려요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">4</span>
+        <div>
+          <p class="incl-title">문장마다 어디가 뭉개지는지 짚어드려요</p>
+          <p class="incl-desc">어려운 소리는 LJ쌤 목소리 클리닉으로 바로 연결돼요</p>
+        </div>
+      </div>
+      <div class="incl-item">
+        <span class="incl-n">5</span>
+        <div>
+          <p class="incl-title">처음 녹음 vs 다시 녹음, 나란히 듣기</p>
+          <p class="incl-desc">피드백 한 번에 소리가 얼마나 달라지는지 내 귀로 확인해요. 완주하면 리스닝 부스터 2종도 드려요</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ PREVIEW · 앱 실물 ════════ -->
+<section id="preview">
+  <div class="wrap">
+    <p class="eb">Preview</p>
+    <h2 class="t">이렇게 연습해요</h2>
+    <div class="rule"></div>
+    <div class="fr">
+      <img src="{{IMG}}/app-preview.png" alt="쉐도잉 챌린지 앱 화면 — 학습 현황, 오늘의 미션, 소리 복습" class="shot shot--app" loading="lazy">
+    </div>
+    <p class="cap">앱 설치 없이 링크 하나로 바로 시작하세요</p>
+  </div>
+</section>
+
+<!-- ════════ HOW · 3단계 ════════ -->
+<section id="how">
+  <div class="wrap">
+    <p class="eb">How</p>
+    <h2 class="t">녹음 두 번, 이 세 단계만</h2>
+    <div class="rule"></div>
+    <div class="loop">
+      <div class="loop-step">
+        <span class="chip">STEP 1</span>
+        <p class="loop-t">처음 녹음</p>
+        <p class="loop-d">영상 보고 6줄<br>그대로 따라 녹음</p>
+      </div>
+      <div class="loop-step">
+        <span class="chip">STEP 2</span>
+        <p class="loop-t">AI 피드백</p>
+        <p class="loop-d">고칠 곳만 콕<br>메일로 도착</p>
+      </div>
+      <div class="loop-step">
+        <span class="chip">STEP 3</span>
+        <p class="loop-t">다시 녹음</p>
+        <p class="loop-d">고쳐서 한 번 더,<br>전·후 비교하면 끝</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ ABOUT · 실제 챌린지 (특강 덱 '쉐도잉 챌린지' 장 = 원래 how-it-works.png 내용) ════════ -->
+<section id="about">
+  <div class="wrap">
+    <p class="eb">About</p>
+    <h2 class="t">실제 챌린지의 핵심을<br>두 번의 녹음에 담았습니다</h2>
+    <div class="rule"></div>
+    <p class="sec-lead">
+      매달 운영하는 LJ 쉐도잉 챌린지의<br>
+      학습 방식과 진행 구조를 그대로 경험할 수 있어요.
+    </p>
+
+    <div class="ch-frame">
+      <div class="ch-row">
+        <img src="{{DECKIMG}}/ch_phone.png" alt="카카오톡으로 받은 미션 안내 휴대폰 화면" class="ch-phone" loading="lazy">
+        <span class="ch-arrow"></span>
+        <img src="{{DECKIMG}}/ch_mission.jpg" alt="매일 미션 안내 페이지 화면" class="ch-mission" loading="lazy">
+      </div>
+      <p class="ch-cap">매일 공부 내용 전달</p>
+    </div>
+    <div class="ch-cards">
+      <div class="ch-card"><img src="{{DECKIMG}}/ch_i1.png" alt="" loading="lazy"><div><h3>하루 10분</h3><p>아무 생각 없이 시작해도,<br>하루는 굴러가게.</p></div></div>
+      <div class="ch-card"><img src="{{DECKIMG}}/ch_i2.png" alt="" loading="lazy"><div><h3>즉시 피드백</h3><p>고민 없이 필요한 부분만<br>학습할 수 있도록.</p></div></div>
+      <div class="ch-card"><img src="{{DECKIMG}}/ch_i3.png" alt="" loading="lazy"><div><h3>개인별 학습 전략</h3><p>함께 매일 상담하며<br>내 문제만 콕! 집어 해결</p></div></div>
+    </div>
+    <p class="fo ch-bar">의지 말고 루틴이 먼저 움직이게! 시스템에 맡겨요</p>
+    <p class="cap">매달 운영 중인 LJ 쉐도잉 챌린지의 실제 진행 모습이에요</p>
+
+    <div class="honest">
+      녹음하고, 피드백 받고, 고쳐서 다시 녹음하기.<br>
+      매일 이 한 바퀴를 도는 게<br>
+      <strong>실제 챌린지에서 소리가 바뀌는 방식</strong>이에요.
+      <p class="honest-key">혼자서는 뭘 고쳐야 할지 모르니까 안 바뀌는 거예요.<br>한 바퀴만 직접 돌아보세요.</p>
+      <p class="honest-fine">(체험 피드백은 AI 분석이에요. 체험 페이지는 신청 후 7일 동안 열려 있어요.)</p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* HOW 3단계 — 화면에 들어오면 순서대로 나타나게.
+   크레킷 블록은 높이가 내용만큼 늘어난 상자라서 IntersectionObserver(바깥 페이지 화면 기준)로 판단. 안 되면 바로 보여 줌. */
+(function () {
+  var loop = document.querySelector('.loop');
+  if (!loop) return;
+  function reveal() { loop.classList.add('on'); }
+  if (!('IntersectionObserver' in window)) { reveal(); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { reveal(); io.disconnect(); } });
+  }, { threshold: 0.25 });
+  io.observe(loop);
+  setTimeout(reveal, 8000);   // 최후 안전장치 — 어떤 경우에도 내용이 숨은 채로 남지 않게
+})();
+</script>

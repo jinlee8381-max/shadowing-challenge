@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE = 'shadowing-v8';   // v8: 12월 입장코드(student-guard.js) 새로 받게
+const CACHE = 'shadowing-v9';   // v9: student-guard.js(LJ쌤 비번 입장) 새로 받게
 
 const PRECACHE = [
   '/firebase-config.js',

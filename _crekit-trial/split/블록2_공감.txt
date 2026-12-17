@@ -1,0 +1,422 @@
+<style>
+:root {
+  --bg: #FAF8F5;
+  --card: #FFFFFF;
+  --text: #3A2A24;
+  --text-mid: #7A6054;
+  --text-mute: #B09A90;
+  --wine: #9A6070;
+  --wine-dark: #7A4A5A;
+  --wine-light: #C49AAA;
+  --wine-pale: #F2E4E9;
+  --border: #E8D4DA;
+  --shadow: 0 4px 24px rgba(154,96,112,.09);
+  --shadow-lg: 0 10px 48px rgba(154,96,112,.14);
+  --r: 20px;
+  --r-sm: 13px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* 크레킷 블록 둘레 흰 여백과 맞추려고 블록 바탕은 흰색. 섹션 색은 원본 그대로 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #FFFFFF;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+section { padding: 44px 0; }
+.sec-label {
+  font-size: .72rem; font-weight: 700; letter-spacing: .12em; color: var(--wine-light);
+  text-transform: uppercase; text-align: center; margin-bottom: 10px;
+}
+.sec-title {
+  font-size: 1.3rem; font-weight: 800; letter-spacing: -.03em; text-align: center;
+  margin-bottom: 28px; word-break: keep-all;
+}
+</style>
+<style>
+    /* ── Hero ── */
+    #hero {
+      padding: 56px 0 52px;
+      background:
+        radial-gradient(ellipse 70% 40% at 80% 10%, rgba(194,154,170,.22) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 10% 80%, rgba(194,154,170,.14) 0%, transparent 55%),
+        var(--bg);
+      text-align: center;
+      animation: fadeUp .6s ease both;
+    }
+
+    .brand-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--wine);
+      background: var(--wine-pale);
+      padding: 5px 15px;
+      border-radius: 100px;
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 7.5vw, 2.3rem);
+      font-weight: 900;
+      line-height: 1.28;
+      letter-spacing: -.04em;
+      margin-bottom: 16px;
+      word-break: keep-all;
+    }
+
+    .hero-title em { font-style: normal; color: var(--wine); }
+
+    .hero-sub {
+      font-size: .95rem;
+      color: var(--text-mid);
+      line-height: 1.85;
+      word-break: keep-all;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      margin-top: 28px;
+      background: var(--wine);
+      color: #fff;
+      text-decoration: none;
+      font-size: .97rem;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      padding: 16px 32px;
+      border-radius: 100px;
+      box-shadow: 0 8px 26px rgba(154,96,112,.3);
+      transition: background .2s, transform .1s;
+    }
+
+    .hero-cta:hover  { background: var(--wine-dark); }
+    .hero-cta:active { transform: scale(.98); }
+    .hero-cta:focus-visible { outline: 3px solid var(--wine-light); outline-offset: 3px; }
+
+    .hero-note {
+      margin-top: 13px;
+      font-size: .79rem;
+      font-weight: 600;
+      color: var(--text-mute);
+    }
+
+    /* ── WHY · 공감 카드 ── */
+    #why { background: var(--card); }
+
+    /* ── 말풍선 대화 배치 ── */
+    .pain-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 4px 0 6px;
+    }
+
+    .pain-card {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 88%;
+      animation: bubbleIn .5s cubic-bezier(.34,1.3,.64,1) both;
+    }
+    .pain-card:nth-child(1) { animation-delay: .05s; }
+    .pain-card:nth-child(2) { animation-delay: .18s; }
+    .pain-card:nth-child(3) { animation-delay: .31s; }
+
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(14px) scale(.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 짝수 번째는 오른쪽에서 말하기 */
+    .pain-card:nth-child(even) {
+      flex-direction: row-reverse;
+      align-self: flex-end;
+    }
+
+    .pain-emoji {
+      flex-shrink: 0;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--wine-pale);
+      border: 2px solid var(--card);
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.28rem; line-height: 1;
+    }
+
+    /* 말풍선 */
+    .pain-q {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 20px 6px;
+      padding: 15px 18px;
+      font-size: .99rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+      letter-spacing: -.025em;
+      word-break: keep-all;
+      box-shadow: var(--shadow);
+    }
+    /* 오른쪽 말풍선은 꼬리 방향과 색을 바꿔 대화처럼 */
+    .pain-card:nth-child(even) .pain-q {
+      border-radius: 20px 20px 6px 20px;
+      background: var(--wine-pale);
+      border-color: var(--wine-light);
+      color: var(--wine-dark);
+    }
+
+    .why-close {
+      text-align: center;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.8;
+      margin-top: 28px;
+      word-break: keep-all;
+    }
+
+    .why-close em { font-style: normal; color: var(--wine); }
+
+    /* ── PROOF · 후기 ── */
+    #proof { background: var(--wine-pale); }
+
+    .quote-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; }
+
+    .quote-card {
+      background: var(--card);
+      border-radius: var(--r-sm);
+      padding: 14px 16px 14px 15px;
+      box-shadow: var(--shadow);
+      border-left: 3px solid var(--wine-light);
+      font-size: .93rem;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--wine-dark);
+      letter-spacing: -.02em;
+      word-break: keep-all;
+    }
+    /* ── 스크린샷 공통 ── */
+    /* 가로 원본(1920×1080)을 세로 상자에 꽉 채워 확대 — 양옆은 잘림 */
+    .shot {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 50% 50%;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* 이미지별 확대 비율 · 보여줄 위치 조절
+       aspect-ratio 를 세로로 길게 할수록 더 확대됩니다 (16/9 = 원본 전체)
+       object-position 의 첫 값(%)이 좌우 어느 쪽을 보여줄지 정합니다 */
+    /* 후기 콜라주 — 가운데 70% */
+    .shot--reviews { aspect-ratio: 5 / 4;  object-position: 50% 50%; }
+    /* 앱 화면 — 좌우 흰 여백만 잘라내고 폰 2개는 온전히 */
+    .shot--app     { aspect-ratio: 6 / 5;  object-position: 39% 50%; }
+    /* 진행 모습 — 원본이 1:1 정사각형이라 크롭 없이 전체 표시 */
+    .shot--how     { aspect-ratio: 1 / 1;  object-position: 50% 50%; }
+
+    .shot-link { display: block; position: relative; }
+
+    .shot-zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(58,42,36,.72);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 100px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .shot-cap {
+      text-align: center;
+      font-size: .78rem;
+      color: var(--text-mute);
+      line-height: 1.65;
+      margin-top: 11px;
+      word-break: keep-all;
+    }
+    /* ── 섹션 리드 문장 ── */
+    .sec-lead {
+      text-align: center;
+      font-size: .9rem;
+      color: var(--text-mid);
+      line-height: 1.8;
+      margin-bottom: 26px;
+      word-break: keep-all;
+    }
+
+    /* ── 정직 고지 박스 ── */
+    .honest {
+      background: var(--bg);
+      border: 1px dashed var(--wine-light);
+      border-radius: var(--r-sm);
+      padding: 17px 18px;
+      margin-top: 22px;
+      font-size: .87rem;
+      color: var(--text-mid);
+      line-height: 1.82;
+      word-break: keep-all;
+    }
+
+    .honest strong { color: var(--wine-dark); font-weight: 700; }
+    /* ── HOW · 하루 루틴 ── */
+    .loop {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .loop-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 14px 12px;
+      text-align: center;
+      position: relative;
+      /* 화면에 들어오면 .loop.on 이 붙어 순서대로 나타납니다 */
+      opacity: 0;
+    }
+    .loop.on .loop-step { animation: stepIn .5s cubic-bezier(.34,1.25,.64,1) both; }
+    .loop.on .loop-step:nth-child(1) { animation-delay: .05s; }
+    .loop.on .loop-step:nth-child(2) { animation-delay: .30s; }
+    .loop.on .loop-step:nth-child(3) { animation-delay: .55s; }
+
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 단계 사이를 잇는 화살표 */
+    .loop-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -9px; top: 50%;
+      transform: translateY(-50%) scale(.6);
+      font-size: .8rem; font-weight: 700;
+      color: var(--wine-light);
+      opacity: 0;
+      z-index: 2;
+    }
+    .loop.on .loop-step:not(:last-child)::after { animation: arrowIn .35s ease both; }
+    .loop.on .loop-step:nth-child(1)::after { animation-delay: .24s; }
+    .loop.on .loop-step:nth-child(2)::after { animation-delay: .49s; }
+
+    @keyframes arrowIn {
+      from { opacity: 0; transform: translateY(-50%) scale(.6); }
+      to   { opacity: 1; transform: translateY(-50%) scale(1); }
+    }
+
+    /* 마지막 단계는 등장 뒤 완료 느낌으로 한 번 더 강조 (등장 애니메이션을 덮어쓰지 않도록 함께 지정) */
+    .loop.on .loop-step:nth-child(3) {
+      animation: stepIn .5s cubic-bezier(.34,1.25,.64,1) .55s both,
+                 stepDone .5s ease 1.05s both;
+    }
+    @keyframes stepDone {
+      0%   { box-shadow: 0 0 0 0 rgba(154,96,112,.30); }
+      60%  { box-shadow: 0 0 0 8px rgba(154,96,112,0); }
+      100% { box-shadow: 0 0 0 0 rgba(154,96,112,0); }
+    }
+
+    /* 애니메이션을 원치 않는 사용자 설정을 존중 */
+    @media (prefers-reduced-motion: reduce) {
+      .loop-step { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .loop-step::after { opacity: 1 !important; transform: translateY(-50%) !important; animation: none !important; }
+      .loop.on .loop-step:nth-child(3) { animation: none; }
+    }
+
+    .loop-n {
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--wine-light);
+      margin-bottom: 5px;
+    }
+
+    .loop-t { font-size: .85rem; font-weight: 700; margin-bottom: 3px; }
+    .loop-d { font-size: .74rem; color: var(--text-mute); line-height: 1.5; word-break: keep-all; }
+
+    .honest-key {
+      margin: 18px 0 14px;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--wine-dark);
+      line-height: 1.6;
+      letter-spacing: -.025em;
+      word-break: keep-all;
+    }
+
+    .honest-fine {
+      font-size: .8rem;
+      color: var(--text-mute);
+      line-height: 1.6;
+      opacity: .85;
+    }
+    /* ── 포함 항목 ── */
+    .incl-grid { display: flex; flex-direction: column; gap: 10px; }
+
+    .incl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .incl-emoji { font-size: 1.3rem; flex-shrink: 0; line-height: 1.3; }
+    .incl-title { font-size: .92rem; font-weight: 700; margin-bottom: 3px; }
+    .incl-desc { font-size: .83rem; color: var(--text-mid); line-height: 1.65; word-break: keep-all; }
+    /* 원본에서 크림색이던 섹션(#how는 원본 440줄에서 지정) — 블록 바탕을 흰색으로 바꿔서 직접 지정 */
+    #what, #preview, #how { background: var(--bg); }
+</style>
+<style>#why,#proof,#what,#preview,#how,#about,#apply{padding-top:20px;padding-bottom:20px}.hero-note{margin-top:22px}</style>
+<!-- ════════ WHY · 왜 매번 실패했나 ════════ -->
+<section id="why">
+  <div class="wrap">
+    <h2 class="sec-title">이런 경험,<br>한 번쯤 있으셨죠?</h2>
+    <div class="pain-grid">
+
+      <div class="pain-card">
+        <div class="pain-emoji">👂</div>
+        <p class="pain-q">“아는 단어인데<br>왜 안 들리지?”</p>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-emoji">🥲</div>
+        <p class="pain-q">“쉐도잉, 며칠 하다<br>그만뒀어요.”</p>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-emoji">🤷</div>
+        <p class="pain-q">“매일 뭘 해야 할지<br>모르겠어요.”</p>
+      </div>
+
+    </div>
+
+    <p class="why-close">
+      이 모든 고민, <em>바로 해결할 쉐도잉 챌린지</em>를 준비했어요.
+    </p>
+  </div>
+</section>

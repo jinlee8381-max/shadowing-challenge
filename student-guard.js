@@ -16,6 +16,8 @@
 (function () {
   var MONTH_KEY  = '2026-12';
   var PASS_HASH  = '8abf72eaa8b145d93e6f241713045128cbbef208616cb25148a3636cf8457df1';
+  // LJ쌤 관리자 비번으로도 입장 (admin-guard.js 의 PASS_HASH 와 같은 값 — 관리자 비번을 바꾸면 여기도 같이 바꾸기)
+  var ADMIN_HASH = 'b3bad974ed019487d06cc3f788e898c78b8430883a6819b4fa5b01aeb4096cea';
   var KEY        = 'lj_student_unlocked_' + MONTH_KEY;
 
   // 이미 이 기기에서 이번 달 잠금을 푼 적이 있으면 통과
@@ -92,7 +94,7 @@
 
     async function submit() {
       var h = await sha256(input.value);
-      if (h === PASS_HASH) {
+      if (h === PASS_HASH || h === ADMIN_HASH) {
         localStorage.setItem(KEY, PASS_HASH);
         document.documentElement.classList.remove('lj-locked');
         gate.remove();

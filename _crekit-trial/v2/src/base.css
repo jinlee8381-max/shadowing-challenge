@@ -1,0 +1,42 @@
+/* 특강 덱(deck-1126) 틀을 그대로 옮김 — 흰 바탕 · 얇은 회색 테두리 카드 · 진한 글씨 · 베리 강조 · 검은 칩 · 회색 띠 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+:root {
+  --ink: #16141B;
+  --ink2: #2B2830;
+  --mid: #4E4954;
+  --mute: #6B6470;
+  --soft: #8B8490;
+  --line: #E4E2E6;
+  --bar: #F0EFF2;
+  --paper: #FAFAFA;
+  --card: #FFFFFF;
+  --berry: #A3175A;
+  --berry-dark: #86124A;
+  --berry-tint: #FBF0F5;
+  --berry-line: #E9BCD1;
+  --r: 18px;
+  --r-sm: 14px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #FFFFFF;
+  color: var(--ink);
+  line-height: 1.6;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+section { padding: 40px 0; }
+/* 덱: 위 작은 글 → 제목 → 가는 줄 */
+.eb { font-size: .8rem; font-weight: 700; color: var(--mute); margin-bottom: 6px; letter-spacing: .02em; }
+.t { font-size: 1.5rem; font-weight: 800; line-height: 1.32; letter-spacing: -.04em; }
+.rule { height: 2px; background: var(--line); margin: 16px 0 22px; border-radius: 2px; }
+.em { color: var(--berry); font-style: normal; }
+/* 덱: 아래 회색 띠 한 줄 */
+.fo { background: var(--bar); border-radius: var(--r-sm); padding: 15px 18px; font-size: .95rem; font-weight: 700; line-height: 1.6; color: var(--ink); }
+/* 덱: 검은 칩 */
+.chip { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: #FFFFFF; background: var(--ink2); border-radius: 999px; padding: 4px 12px; line-height: 1.4; }
+.cap { font-size: .8rem; color: var(--mute); line-height: 1.65; margin-top: 10px; text-align: center; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

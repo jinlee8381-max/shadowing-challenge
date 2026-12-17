@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1600px;height:900px;overflow:hidden;font-family:'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-0.03em;word-break:keep-all}
+.t{position:relative;width:1600px;height:900px;overflow:hidden}
+.ph{position:absolute;right:-20px;bottom:0;width:560px}
+.txt{position:absolute;left:110px;top:90px;width:820px}
+.tag{display:inline-block;padding:14px 28px;border-radius:40px;font-size:26px;font-weight:800;letter-spacing:.08em}
+.k{margin-top:34px;font-size:44px;font-weight:700;line-height:1.3}
+h1{margin-top:14px;font-size:128px;font-weight:900;line-height:1.08;letter-spacing:-0.05em;white-space:nowrap;display:inline-block}
+.chips{display:flex;flex-direction:row;flex-wrap:wrap;gap:14px;margin-top:44px}
+.chips span{display:inline-block;align-self:flex-start;white-space:pre-wrap;padding:16px 26px;border-radius:18px;font-size:32px;font-weight:800}
+.who{position:absolute;left:110px;bottom:80px;font-size:28px;font-weight:700;line-height:1.45}
+.who strong{display:block;font-size:34px;letter-spacing:.18em;font-weight:900}
+
+.a{background:radial-gradient(60% 90% at 78% 50%,#D2407F 0%,#8E1450 45%,#3A0922 100%);color:#fff}
+.a .tag{background:#fff;color:#A3175A}
+.a .k{color:#F7CFE0}
+.a .mk{color:#FFB3D5}
+.a .chips span{background:rgba(255,255,255,.12);border:2px solid rgba(255,179,213,.45)}
+.a .chips b{color:#FFB3D5}
+.a .who{color:#F7CFE0}.a .who strong{color:#fff}
+
+.b{background:linear-gradient(160deg,#FFF8FB 0%,#FBEAF2 100%);color:#16141B}
+.b .disc{position:absolute;border-radius:50%;background:radial-gradient(70% 60% at 50% 40%,#D2407F 0%,#A3175A 55%,#6E0E3C 100%)}
+.b .tag{background:#A3175A;color:#fff}
+.b .k{color:#4E4954}
+.b .mk{color:#A3175A;background:linear-gradient(90deg,#FFE3EF,#F9C2DA) no-repeat 0 90%/100% 32%;padding:0 6px}
+.b .chips span{background:#fff;border:2px solid #E9BCD1}
+.b .chips b{color:#A3175A}
+.b .who{color:#4E4954}.b .who strong{color:#A3175A}
+
+</style></head><body>
+<div class="t b">
+  <div class="disc" style="right:-60px;top:150px;width:820px;height:820px"></div>
+  <img class="ph" src="../photo/lj_glasses.webp">
+  <div class="txt">
+    <span class="tag">SHADOWING FREE TRIAL</span>
+    <p class="k">짧은 영어 대사로 가볍게</p>
+    <h1 style="margin-top:14px">쉐도잉<br><span class="mk">한 번 해보기</span></h1>
+    <div class="chips"><span>따라 말하고 <b>고쳐 보기</b></span><span>결제 정보 없이 <b>무료</b></span></div>
+  </div>
+  <p class="who"><strong>LJ ENGLISH</strong>음성학 전문 성인 회화 강사 LJ쌤</p>
+</div>
+<script>
+// 제목이 사진 얼굴을 덮지 않게: 최대 폭을 넘으면 글자 크기를 줄인다
+document.fonts.ready.then(() => {
+  const h = document.querySelector('h1');
+  let fs = 128;
+  while (h.getBoundingClientRect().width > 860 && fs > 80) { fs -= 2; h.style.fontSize = fs + 'px'; }
+});
+</script>
+</body></html>

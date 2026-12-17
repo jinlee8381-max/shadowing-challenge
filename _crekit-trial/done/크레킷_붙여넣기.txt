@@ -1,0 +1,186 @@
+쉐도잉 챌린지 무료 체험 — 「신청 완료」 페이지 (크레킷) · HTML 블록 2개 + 버튼 블록 1개
+(만든 곳: ~/work/shadowing/_crekit-trial/done · 문구는 text.json(GPT) 고치고 python3 build.py)
+
+① 크레킷에서 새 페이지 만들기 — 이름 예: 쉐도잉 챌린지 체험 신청 완료 / 주소 예: /shadowingtrial2
+   (다른 완료 페이지처럼 머리글·바닥글은 끔)
+② HTML 블록 → [완료_블록1_안내] 통째로
+③ 그 아래 버튼 블록
+     글자:   쉐도잉 챌린지 하러 가기 →
+     이동:   주소(URL) → https://jinlee8381-max.github.io/shadowing-challenge/trial/   (새 탭 아님)
+     색:     배경 #A21958 · 글자 흰색 · 블록 배경 흰색
+④ 그 아래 HTML 블록 → [완료_블록2_마지막] 통째로
+⑤ 체험 신청 페이지(/shadowingtrial1) 신청 칸 버튼의 「이동」 주소를
+     지금 https://crekit.io  →  ①에서 만든 페이지 주소로 바꾸기
+
+⑥ 같은 신청 칸 버튼 동작에 「이메일 보내기」 → 「쉐도잉 체험 신청 직후 (신청 완료)」 메일 고르기
+     (크레킷 이메일 목록에 초안으로 만들어 둠. 문구 = mail.json(GPT) → python3 build_mail.py)
+
+※ 체험 앱 입장 화면은 2026-12-06 배포 완료(실제 사이트에서 처음 오는 이메일 등록·환영 메일 확인함).
+
+=================== [완료_블록1_안내] 여기부터 (4,956자) ===================
+<style>
+/* 특강 덱(deck-1126) 틀을 그대로 옮김 — 흰 바탕 · 얇은 회색 테두리 카드 · 진한 글씨 · 베리 강조 · 검은 칩 · 회색 띠 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+:root {
+  --ink: #16141B;
+  --ink2: #2B2830;
+  --mid: #4E4954;
+  --mute: #6B6470;
+  --soft: #8B8490;
+  --line: #E4E2E6;
+  --bar: #F0EFF2;
+  --paper: #FAFAFA;
+  --card: #FFFFFF;
+  --berry: #A3175A;
+  --berry-dark: #86124A;
+  --berry-tint: #FBF0F5;
+  --berry-line: #E9BCD1;
+  --r: 18px;
+  --r-sm: 14px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #FFFFFF;
+  color: var(--ink);
+  line-height: 1.6;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+section { padding: 40px 0; }
+/* 덱: 위 작은 글 → 제목 → 가는 줄 */
+.eb { font-size: .8rem; font-weight: 700; color: var(--mute); margin-bottom: 6px; letter-spacing: .02em; }
+.t { font-size: 1.5rem; font-weight: 800; line-height: 1.32; letter-spacing: -.04em; }
+.rule { height: 2px; background: var(--line); margin: 16px 0 22px; border-radius: 2px; }
+.em { color: var(--berry); font-style: normal; }
+/* 덱: 아래 회색 띠 한 줄 */
+.fo { background: var(--bar); border-radius: var(--r-sm); padding: 15px 18px; font-size: .95rem; font-weight: 700; line-height: 1.6; color: var(--ink); }
+/* 덱: 검은 칩 */
+.chip { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: #FFFFFF; background: var(--ink2); border-radius: 999px; padding: 4px 12px; line-height: 1.4; }
+.cap { font-size: .8rem; color: var(--mute); line-height: 1.65; margin-top: 10px; text-align: center; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+</style>
+<style>
+  #done { padding: 24px 0 4px; text-align: center; }
+  .brand { font-size: .72rem; font-weight: 800; letter-spacing: .2em; color: var(--ink); }
+  .ok {
+    width: 72px; height: 72px; border-radius: 50%; background: var(--berry); margin: 30px auto 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 10px var(--berry-tint), 0 14px 28px -10px rgba(163,23,90,.6);
+    animation: pop .55s cubic-bezier(.34,1.45,.64,1) both;
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  .thanks { margin-top: 30px; font-size: clamp(1.75rem, 7.4vw, 2.15rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.25; animation: rise .5s ease .1s both; }
+  .done-title { margin-top: 8px; font-size: 1.15rem; font-weight: 800; color: var(--berry); line-height: 1.45; letter-spacing: -.03em; animation: rise .5s ease .18s both; }
+  .steps { display: flex; justify-content: center; align-items: flex-start; margin-top: 32px; }
+  .st { width: 92px; text-align: center; }
+  .st i { display: block; width: 14px; height: 14px; border-radius: 50%; margin: 0 auto; }
+  .st b { display: block; font-size: .8rem; font-weight: 800; margin-top: 8px; line-height: 1.35; letter-spacing: -.03em; }
+  .st.done i { background: var(--berry); opacity: .45; }  .st.done b { color: var(--berry); }
+  .st.now i { background: var(--berry); box-shadow: 0 0 0 5px rgba(163,23,90,.18); }  .st.now b { color: var(--ink); }
+  .st.next i { background: #fff; border: 2px solid var(--line); }  .st.next b { color: var(--soft); }
+  .ln { width: 22px; height: 2px; margin-top: 6px; flex-shrink: 0; }
+  .card { margin-top: 30px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); padding: 22px 20px; }
+  .card-main { font-size: 1rem; line-height: 1.75; color: var(--mid); }
+  .card-point { margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--line); font-size: 1.05rem; font-weight: 800; color: var(--berry); line-height: 1.55; letter-spacing: -.03em; }
+</style>
+<!-- 신청 완료 안내 — 바로 아래에 크레킷 버튼 블록(체험 시작)이 붙는다 -->
+<section id="done">
+  <div class="wrap">
+    <p class="brand">LJ ENGLISH</p>
+    <div class="ok"><svg width="32" height="25" viewBox="0 0 18 14" aria-hidden="true"><path d="M2 7.5l4.5 4.5L16 2.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1 class="thanks">신청해 주셔서 고마워요</h1>
+    <p class="done-title">쉐도잉 챌린지 무료 체험<br>신청이 완료됐어요</p>
+    <div class="steps"><div class="st done"><i></i><b>✓ 신청 완료</b></div><span class="ln" style="background:var(--berry);opacity:.45"></span><div class="st now"><i></i><b>이메일 입력</b></div><span class="ln" style="background:var(--line)"></span><div class="st next"><i></i><b>쉐도잉 챌린지 시작</b></div></div>
+    <div class="card">
+      <p class="card-main">정확한 쉐도잉 방법을 배우고, 듣기·말하기를 매일 조금씩 연습하는 습관을 길러요.</p>
+      <p class="card-point">신청할 때 쓴 이메일로 첫 녹음을 시작하고, 내 발음을 확인해 봐요.</p>
+    </div>
+  </div>
+</section>
+
+=================== [완료_블록1_안내] 여기까지 ===================
+
+=================== [완료_블록2_마지막] 여기부터 (4,488자) ===================
+<style>
+/* 특강 덱(deck-1126) 틀을 그대로 옮김 — 흰 바탕 · 얇은 회색 테두리 카드 · 진한 글씨 · 베리 강조 · 검은 칩 · 회색 띠 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+:root {
+  --ink: #16141B;
+  --ink2: #2B2830;
+  --mid: #4E4954;
+  --mute: #6B6470;
+  --soft: #8B8490;
+  --line: #E4E2E6;
+  --bar: #F0EFF2;
+  --paper: #FAFAFA;
+  --card: #FFFFFF;
+  --berry: #A3175A;
+  --berry-dark: #86124A;
+  --berry-tint: #FBF0F5;
+  --berry-line: #E9BCD1;
+  --r: 18px;
+  --r-sm: 14px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #FFFFFF;
+  color: var(--ink);
+  line-height: 1.6;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+section { padding: 40px 0; }
+/* 덱: 위 작은 글 → 제목 → 가는 줄 */
+.eb { font-size: .8rem; font-weight: 700; color: var(--mute); margin-bottom: 6px; letter-spacing: .02em; }
+.t { font-size: 1.5rem; font-weight: 800; line-height: 1.32; letter-spacing: -.04em; }
+.rule { height: 2px; background: var(--line); margin: 16px 0 22px; border-radius: 2px; }
+.em { color: var(--berry); font-style: normal; }
+/* 덱: 아래 회색 띠 한 줄 */
+.fo { background: var(--bar); border-radius: var(--r-sm); padding: 15px 18px; font-size: .95rem; font-weight: 700; line-height: 1.6; color: var(--ink); }
+/* 덱: 검은 칩 */
+.chip { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: #FFFFFF; background: var(--ink2); border-radius: 999px; padding: 4px 12px; line-height: 1.4; }
+.cap { font-size: .8rem; color: var(--mute); line-height: 1.65; margin-top: 10px; text-align: center; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+</style>
+<style>
+  #after { padding: 4px 0 8px; }
+  .under { text-align: center; font-size: .86rem; color: var(--mute); line-height: 1.7; }
+  .how { margin-top: 30px; }
+  .how-t { font-size: 1.05rem; font-weight: 800; letter-spacing: -.03em; margin-bottom: 12px; }
+  .hw { display: flex; align-items: flex-start; gap: 14px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 15px 16px; }
+  .hw + .hw { margin-top: 10px; }
+  .hn { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--ink2); color: #fff; font-size: .8rem; font-weight: 800; display: flex; align-items: center; justify-content: center; letter-spacing: 0; margin-top: 1px; }
+  .hw:last-child .hn { background: var(--berry); }
+  .hw-t { font-size: .97rem; font-weight: 800; line-height: 1.45; }
+  .hw-d { font-size: .85rem; color: var(--mid); line-height: 1.6; margin-top: 2px; }
+  .notes { list-style: none; margin-top: 18px; background: var(--bar); border-radius: var(--r-sm); padding: 16px 18px; }
+  .notes li { position: relative; padding-left: 14px; font-size: .86rem; color: var(--mid); line-height: 1.65; }
+  .notes li + li { margin-top: 6px; }
+  .notes li::before { content: ''; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--berry); }
+  .foot { text-align: center; margin-top: 44px; padding-bottom: 8px; }
+  .foot-who { font-size: .8rem; color: var(--mute); }
+  .foot-brand { margin-top: 8px; font-size: .9rem; font-weight: 800; letter-spacing: .2em; color: var(--ink); }
+</style>
+<!-- 크레킷 버튼 블록 바로 아래 -->
+<section id="after">
+  <div class="wrap">
+    <p class="under">결제 정보 없이 무료로 체험해요. 마치면 리스닝 부스터 2종을 받아요.</p>
+    <div class="how">
+      <p class="how-t">정확한 쉐도잉, 이렇게 배워요</p>
+      <div class="hw"><span class="hn">1</span><div><p class="hw-t">방법을 배우고 6줄 녹음해요</p><p class="hw-d">LJ쌤 소리 강의로 방법을 배우고, 짧은 영상을 보며 6줄을 따라 말해요.</p></div></div><div class="hw"><span class="hn">2</span><div><p class="hw-t">어디를 고칠지 알아봐요</p><p class="hw-d">고칠 부분을 콕 짚은 안내가 이메일로 와요.</p></div></div><div class="hw"><span class="hn">3</span><div><p class="hw-t">다시 녹음해 변화를 들어요</p><p class="hw-d">짚어준 부분을 고쳐 녹음하고, 두 녹음을 나란히 들어봐요.</p></div></div>
+    </div>
+    <ul class="notes"><li>월간 챌린지에선 매일 10분 분량의 연습이 도착하고, 고칠 부분도 안내받아요.</li><li>시작한 날부터 7일 동안 같은 이메일로 체험을 이어갈 수 있어요.</li><li>체험을 시작하면 이어서 할 수 있는 접속 주소를 이메일로 보내드려요.</li></ul>
+    <div class="foot">
+      <p class="foot-who">음성학 전문 성인 회화 강사 LJ쌤</p>
+      <p class="foot-brand">LJ ENGLISH</p>
+    </div>
+  </div>
+</section>
+
+=================== [완료_블록2_마지막] 여기까지 ===================

@@ -1,0 +1,41 @@
+{
+ "_source": "paid=LJ쌤 직접 지시 2026-12-07(제목·칩2·윗줄 삭제) / trial=GPT(Codex) 작성, Claude 사실 확인",
+ "paid": {
+  "tag": "SHADOWING CHALLENGE",
+  "top": "",
+  "title": [
+   "디테일이 다른",
+   "쉐도잉 챌린지."
+  ],
+  "mark": "디테일이 다른",
+  "chips": [
+   {
+    "text": "매일 맞춤 발음 피드백",
+    "bold": "맞춤 발음"
+   },
+   {
+    "text": "원어민 소리 그대로 복제",
+    "bold": "그대로 복제"
+   }
+  ]
+ },
+ "trial": {
+  "tag": "SHADOWING FREE TRIAL",
+  "top": "짧은 영어 대사로 가볍게",
+  "title": [
+   "쉐도잉",
+   "한 번 해보기"
+  ],
+  "mark": "한 번 해보기",
+  "chips": [
+   {
+    "text": "따라 말하고 고쳐 보기",
+    "bold": "고쳐 보기"
+   },
+   {
+    "text": "결제 정보 없이 무료",
+    "bold": "무료"
+   }
+  ]
+ }
+}
