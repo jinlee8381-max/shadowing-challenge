@@ -29,6 +29,40 @@
 .mo .sec>:not(.in),.mo .sec>:is(.tks,.two):not(.in),.mo .two:not(.in)>:not(.dn){opacity:1!important;transform:none!important}.mo .tks:not(.in) .tk{opacity:0;transform:translateY(10px)}.mo .tk{transition:opacity .35s,transform .4s var(--ez)}.mo .tk:nth-child(2){transition-delay:.12s}.mo .tk:nth-child(3){transition-delay:.24s}
 .hero .rv{position:relative;margin:20px -6px 0;padding:16px 40px 14px;border-radius:20px;background:radial-gradient(120% 70% at 50% 0%,#2B3D80 0%,#17234D 55%,#0B1120 100%);perspective:900px;overflow:hidden}.rv .desk{position:absolute;inset:0}.rv .desk::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 46%,transparent 62%)}.rv .sh2{position:absolute;left:44px;right:20px;top:34px;bottom:40px;border-radius:3px;background:#DCE2EE;transform:rotateX(16deg) rotate(4deg);opacity:.55;box-shadow:0 14px 24px rgba(0,0,0,.35)}.rv .pen{position:absolute;z-index:2;right:8px;bottom:62px;width:132px;height:8px;border-radius:5px;background:linear-gradient(#3A3F4E,#101219);transform:rotate(-30deg);box-shadow:0 8px 10px rgba(0,0,0,.45)}.rv .pen::before{content:"";position:absolute;left:34px;top:0;width:12px;height:9px;background:linear-gradient(#E9CF8E,#A98535)}.rv .pen::after{content:"";position:absolute;left:-12px;top:1px;border:3.5px solid transparent;border-right:12px solid #C9CDD6}.rv .paper{position:relative;border-radius:3px;background:#fff;transform:rotateX(16deg) rotate(-2.5deg);transform-origin:50% 70%;box-shadow:0 34px 40px -20px rgba(0,0,0,.7),0 10px 20px rgba(0,0,0,.35)}.rv .paper picture{border-radius:3px}.rv .hl{position:absolute;left:51.3%;top:53.7%;width:36.9%;height:2.9%;border-radius:2px;background:rgba(204,255,0,.62);mix-blend-mode:multiply;transform-origin:0 50%}.rv .spot{position:absolute;inset:0;border-radius:3px;opacity:0;background:radial-gradient(72% 11% at var(--sx) var(--sy),transparent 55%,rgba(11,17,32,.42) 100%)}.rv figcaption{position:relative;margin:12px -20px 0;font-size:12px;line-height:1.4;color:#9FB0D9;word-break:keep-all;text-wrap:balance}.pd{margin-top:18px;font-size:19px;line-height:1.5;font-weight:900;letter-spacing:-.02em}.pd>span{display:block}.pc{margin-top:8px;font-size:15px;font-weight:700;color:#C7D0E4}.hero .pc+.cta-wrap{margin-top:16px}
 @property --sx{syntax:"<percentage>";inherits:false;initial-value:50%}@property --sy{syntax:"<percentage>";inherits:false;initial-value:23%}.mo .hero:not(.in)>.rv{opacity:1;transform:none}.mo .rv .spot{animation:rv-spot 3.4s .3s ease-in-out both}.mo .rv .hl{animation:rv-hl 3.4s .3s both}.mo .rv .paper{animation:rv-cam 3.4s .3s ease-out both}@keyframes rv-spot{0%{opacity:0;--sx:50%;--sy:23%}12%,36%{opacity:1;--sx:50%;--sy:23%}58%,80%{opacity:1;--sx:70%;--sy:55%}100%{opacity:0;--sx:70%;--sy:55%}}@keyframes rv-hl{0%,54%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}@keyframes rv-cam{0%{transform:rotateX(18deg) rotate(-2.5deg) translateY(6px) scale(1.03)}100%{transform:rotateX(16deg) rotate(-2.5deg)}}
+
+/* 5차 */
+.hero{position:relative;padding-bottom:60px;--vb:#0B1121}
+.hero .rv{margin-top:28px;padding-bottom:24px}
+.rv .ex{position:absolute;z-index:3;top:10px;left:12px;padding:3px 9px;border-radius:99px;background:rgba(11,17,32,.62);font-size:11px;font-weight:700;line-height:1.5;color:#C7D0E4}
+.pl{margin-top:20px;font-size:17px;line-height:1.5;font-weight:800;letter-spacing:-.02em;color:#E6ECF8}
+.hero .pl+.cta-wrap{margin-top:20px}
+#h-problem{padding-top:60px}
+#h-problem .tks .tk{margin-top:14px}
+.mo .tk{transition:opacity .3s,transform .3s var(--ez)}
+.mo .tk:nth-child(2){transition-delay:.5s}
+.mo .tk:nth-child(3){transition-delay:1s}
+#h-program h2+.stp{margin-top:32px}
+.stp{padding:48px 0 20px 58px}
+.stp::before{top:48px}
+.stp h3{font-size:21px}
+.pk.r5{padding:22px 20px 22px;box-shadow:0 2px 12px rgba(15,23,42,.05)}
+.pt{margin:0;font-size:19px;line-height:1.45;font-weight:900;letter-spacing:-.025em;color:var(--ink)}
+.r5 .tile{margin-top:16px}
+.pds{margin-top:16px;font-size:16px;line-height:1.6;font-weight:600;color:var(--ink);text-wrap:balance}
+.r5 .ac{margin-top:14px}
+.r5 .ac .chs{margin:0 12px 12px}
+.r5 .ac .tray{margin:0 12px 12px}
+.pkd{margin:32px -20px 28px;border:0;border-top:1px dashed #D3DAE5}
+.r5>picture{margin-top:16px}
+.r5 .shot{border-radius:10px}
+.mini{margin-top:8px;font-size:12px;line-height:1.5;color:#7A8499;text-align:center}
+.r5 .g4{margin-top:20px}
+.r5 .g4 li:last-child{color:inherit}
+.r5 .g4 li:last-child div{background:#EEF2FF}
+#h-program .sheet{margin-top:4px}
+#h-program .sheet+.mini+.cta-wrap{margin-top:28px}
+@media (prefers-reduced-motion:reduce){.mo .tk{transition:none!important}}
+.r5 .g4{grid-template-columns:1fr;gap:10px;padding:16px;text-align:left;font-size:15px}.r5 .g4 li{display:flex;align-items:center;gap:12px}.r5 .g4 div{flex:none;width:38px;margin:0;border-radius:11px;font-size:18px;line-height:38px;text-align:center}.r5 .g4 p{margin:0}
 </style>
 <script>
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('mo');
@@ -41,28 +75,26 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'Intersecti
 <picture><source type="image/webp" srcset="img/logo.webp"><img src="img/logo.jpg" width="96" height="96" alt="LJ ENGLISH 로고" loading="eager"></picture>
 <b>LJ ENGLISH</b>
 </header>
-<section class="hero" id="h-hero" data-section="hero" aria-labelledby="h1home">
+<section class="hero vd" id="h-hero" data-section="hero" aria-labelledby="h1home">
 <h1 id="h1home"><span>내 경력의 가치가</span>
 <span>제대로 전달되는</span>
 <span class="k">영문 이력서.</span></h1>
 <figure class="rv">
 <div class="desk" aria-hidden="true"><i class="sh2"></i><i class="pen"></i></div>
 <div class="paper"><picture><source type="image/webp" srcset="img/sample-resume-1.webp"><img src="img/sample-resume-1.jpg" width="880" height="942" alt="HIRED 이력서 빌더로 완성한 영문 이력서 예시. 예시 인물 Minji Park의 요약, 스킬, 경력, 학력" loading="eager" fetchpriority="high"></picture><i class="hl" aria-hidden="true"></i><i class="spot" aria-hidden="true"></i></div>
-<figcaption>HIRED 이력서 빌더로 완성한 예시 · 이름과 경력은 예시입니다</figcaption>
+<span class="ex">이력서 예시 · 가상 경력</span>
 </figure>
-<p class="pd"><span>실제 영어 면접관의 노하우를 담은</span>
-<span class="k">이력서 완성 패키지</span></p>
-<p class="pc">전자책 · 동영상 강의 19편 · 이력서 빌더</p>
+<p class="pl">실제 영어 면접관의 이력서 작성 전략</p>
 <div class="cta-wrap"><a class="btn" id="heroCta" href="https://ljenglish.crekit.io/l/deals/oyk6om7w" rel="noopener" data-cta="hero" target="_blank">영문 이력서 완성 패키지 시작하기</a></div>
 </section>
-<section class="sec lt lift vd" id="h-problem" data-section="problem" aria-labelledby="h2prob">
-<h2 id="h2prob"><span>영문 이력서,</span>
-<span class="k">왜 이렇게 막막할까요?</span></h2>
+<section class="sec lt vd" id="h-problem" data-section="problem" aria-labelledby="h2prob">
+<h2 id="h2prob"><span>그런데, 내 경력이</span>
+<span class="k">이력서에도 제대로 보일까요?</span></h2>
 <picture class="ph"><source type="image/webp" srcset="img/scene-think-1.webp"><img src="img/scene-think-1.jpg" width="870" height="490" alt="노트북 앞에서 영문 이력서를 쓰다 멈춘 모습" loading="lazy" decoding="async"></picture>
 <div class="tks">
 <div class="tk"><p>영어로 쓰니까<br> 내 경력이 별거 없어 보여요.</p></div>
 <div class="tk"><p>ChatGPT가 써준 문장,<br> 정말 제 이야기일까요?</p></div>
-<div class="tk"><p>지원하고 싶은 공고는 있는데,<br> 이력서가 아직 준비되지 않았어요.</p></div>
+<div class="tk"><p>지원하고 싶은데,<br> 이력서가 아직 준비되지 않았어요.</p></div>
 </div>
 </section>
 <section class="sec dk" id="h-cause" data-section="cause" aria-labelledby="h2cause">
@@ -142,59 +174,55 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'Intersecti
 </div>
 </section>
 <section class="sec lt" id="h-program" data-section="program" aria-labelledby="h2pro">
-<h2 id="h2pro"><span>배우는 것부터,</span>
-<span class="k">나만의 영문 이력서를 완성하는 것까지.</span></h2>
-<p class="body">전자책, 단계별 강의, 이력서 빌더가<br> 하나로 연결되어 있습니다.</p>
-<div class="stp"><h3>1단계 · 작성법 배우기</h3><p>영어 면접관에게 배우는 이력서 작성법</p></div>
-<div class="pk">
-<div class="pn"><h4>📕 영어 이력서 101</h4><p>합격 전략 익히기 · 전자책</p></div>
-<p class="hd">무엇을 어떻게 써야 할지</p>
-<p>영문 이력서의 작성 기준부터<br> 내 경력과 강점을 표현하는 방법까지.</p>
+<h2 id="h2pro"><span>막막했던 영문 이력서,</span>
+<span class="k">이제 순서대로 완성하세요.</span></h2>
+<div class="stp"><h3>1단계. 무엇을 써야 할지 배우기</h3></div>
+<div class="pk r5">
+<h4 class="pt">영어 이력서 101</h4>
 <div class="tile"><picture><source type="image/webp" srcset="img/book-cover-1.webp"><img src="img/book-cover-1.jpg" width="480" height="444" alt="전자책 「영어 이력서 101」 표지" loading="lazy" decoding="async"></picture></div>
-<p class="bc">전자책 「HIRED. 영어 이력서 101」</p>
+<p class="pds">기업이 보고 싶은 경력과 강점을 찾는 방법.</p>
+<details class="ac">
+<summary>책 내용 미리 보기</summary>
 <dl class="chs">
 <div><dt>1장</dt><dd>오래 쓰는 이력서의 기본</dd></div>
 <div><dt>2장</dt><dd>단계별로 따라 쓰기</dd></div>
 <div><dt>3장</dt><dd>써 놓고도 떨어지는 이유</dd></div>
 <div><dt>4장</dt><dd>AI 제대로 활용하는 법</dd></div>
 </dl>
-<details class="ac">
-<summary>책 속을 펼쳐 보면</summary>
 <picture><source type="image/webp" srcset="img/book-inside-1.webp"><img src="img/book-inside-1.jpg" width="750" height="1120" alt="책 본문 — Summary vs Objective 비교표, 그대로 쓰는 문장 패턴, 실제 경력 작성 예시" loading="eager"></picture>
 </details>
-</div>
-<div class="arw" aria-hidden="true"></div>
-<div class="pk">
-<div class="pn"><h4>🎬 LJ쌤 동영상 강의 19편</h4><p>막히는 곳 이해하기 · 단계별 영상</p></div>
-<p class="hd">이해가 안 되는 부분까지</p>
-<p>작성 단계마다 연결된 LJ쌤의 강의를 보며<br> 내 이력서에 적용합니다.</p>
+<hr class="pkd">
+<h4 class="pt">LJ쌤의 동영상 강의 19편</h4>
 <picture><source type="image/webp" srcset="img/lecture-1.webp"><img src="img/lecture-1.jpg" width="870" height="489" alt="LJ쌤 동영상 강의 화면 — 경력직 지원자를 위한 Career Objective" loading="lazy" decoding="async"></picture>
-<p class="cap">실제 강의 화면입니다. 슬라이드와 LJ쌤 설명, 자막이 함께 나옵니다.</p>
-<div class="sub2">
-<p>경력 작성 단계 강의 예시</p>
+<p class="pds">막히는 부분마다 강의를 보며<br> 이해할 수 있도록.</p>
+<details class="ac">
+<summary>강의 구성 보기</summary>
 <picture><source type="image/webp" srcset="img/lecture-list-1.webp"><img src="img/lecture-list-1.jpg" width="708" height="440" alt="경력 작성 단계에 연결된 강의 목록" loading="lazy" decoding="async"></picture>
+</details>
 </div>
-</div>
-<div class="stp"><h3>2단계 · 내 경력에 적용하기</h3><p>작성 단계에 맞춰 내 경력과 경험 입력하기</p></div>
-<div class="pk big3">
-<div class="pn"><h4>🛠️ HIRED 이력서 빌더</h4><p>내 이력서 완성하기 · 웹 앱</p></div>
-<p class="hd">가이드를 보면서,<br> 내 이력서를 직접 완성합니다.</p>
+<div class="stp"><h3>2단계. 내 경력을 이력서로 만들기</h3></div>
+<div class="pk r5">
+<h4 class="pt">HIRED 이력서 빌더</h4>
+<picture class="shot"><source type="image/webp" srcset="img/builder-real-1.webp"><img src="img/builder-real-1.jpg" width="654" height="688" alt="HIRED 이력서 빌더 실제 화면: 한국어로 적은 업무 메모와 영어 경력 문장, 동사 시작·숫자 성과 점검 표시" loading="lazy" decoding="async"></picture>
+<p class="mini">실제 빌더 화면 · 가상 경력</p>
 <ol class="g4">
-<li><div>🇰🇷</div><p>한국어로<br> 경력 정리</p></li>
-<li><div>✨</div><p>나의 강점<br> 발견</p></li>
-<li><div>🎯</div><p>직무에 맞는<br> 표현 선택</p></li>
-<li><div>📄</div><p>영문 이력서<br> 완성</p></li>
+<li><div>🇰🇷</div><p>한국어로 경력 정리</p></li>
+<li><div>🎯</div><p>지원 직무에 맞는 표현 선택</p></li>
+<li><div>✅</div><p>제출 전 작성 항목 점검</p></li>
+<li><div>📄</div><p>디자인 선택 및 PDF·Word 저장</p></li>
 </ol>
-<picture><source type="image/webp" srcset="img/builder-flow-1.webp"><img src="img/builder-flow-1.jpg" width="750" height="840" alt="한국어로 적은 경험이 영문 이력서 문장이 되고 완성본으로 이어지는 흐름" loading="lazy" decoding="async"></picture>
+<details class="ac">
+<summary>이력서 빌더 기능 자세히 보기</summary>
 <div class="tray">
 <div class="ft"><p>🎯 지원 분야 맞춤 키워드 반영률</p><p>키워드 반영률 결과 예시</p><picture><source type="image/webp" srcset="img/feat-keyword-1.webp"><img src="img/feat-keyword-1.jpg" width="688" height="194" alt="키워드 반영률 결과 예시: 이력서 전체 기준 91%" loading="lazy" decoding="async"></picture></div>
 <div class="ft"><p>✅ 제출 전 이력서 작성 항목 점검</p><p>작성 항목 점검 결과 예시</p><picture><source type="image/webp" srcset="img/feat-check-1.webp"><img src="img/feat-check-1.jpg" width="688" height="110" alt="작성 항목 점검 결과 예시: 자동 점검 17개 중 17개 통과" loading="lazy" decoding="async"></picture></div>
 <div class="ft"><p>🎨 클릭 한 번에 디자인 3종 → <b>PDF · Word</b></p><p>회사마다 버전 저장 · 다음 이직 때 그대로 꺼내 쓰기</p><picture><source type="image/webp" srcset="img/feat-design-1.webp"><img src="img/feat-design-1.jpg" width="688" height="186" alt="이력서 디자인 3종" loading="lazy" decoding="async"></picture></div>
 </div>
+</details>
 </div>
-<div class="stp"><h3>3단계 · 영문 이력서 완성하기</h3><p>실제 지원에 활용할 나만의 영문 이력서</p></div>
+<div class="stp"><h3>3단계. 이제 지원할 준비 완료.</h3></div>
 <picture class="ph sheet"><source type="image/webp" srcset="img/sample-resume-1.webp"><img src="img/sample-resume-1.jpg" width="880" height="942" alt="HIRED 이력서 빌더로 완성한 영문 이력서 예시: 예시 인물 Minji Park의 요약, 스킬, 경력, 학력" loading="lazy" decoding="async"></picture>
-<p class="cap">HIRED 이력서 빌더에서 완성한 이력서입니다. <span class="nb">이름과 경력은 예시입니다.</span></p>
+<p class="mini">완성 예시 · 가상 경력</p>
 <div class="cta-wrap"><a class="btn" href="https://ljenglish.crekit.io/l/deals/oyk6om7w" rel="noopener" data-cta="program" target="_blank">영문 이력서 완성 패키지 시작하기</a></div>
 </section>
 
@@ -205,6 +233,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'Intersecti
 <p class="lead">실제 면접 경험을 바탕으로,<br> 기업이 보고 싶은 이력서 작성법을 알려드립니다.</p>
 <ul class="cred3">
 <li><b>10년 이상의</b> 영어 면접관 경력</li>
+<li><b>약 5,000명</b>의 지원자 영어 면접 진행</li>
 <li><b>23년</b> 성인 영어 강의 경력</li>
 <li><b>13년</b> 기업체 출강 경력</li>
 <li><b>CEO·임원·국가대표</b> 영어 코칭</li>
